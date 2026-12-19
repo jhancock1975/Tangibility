@@ -78,6 +78,7 @@ public final class Studio {
     private let kernels: any Kernels
     private var session: TrainingSession?
     private var sessionSpec: ModelSpec?
+    private var runCounter = 0
 
     public init(corpus: String, templateID: String = "transformer", kernels: any Kernels = PortableKernels()) {
         let t = Templates.named(templateID) ?? TransformerTemplate()
@@ -136,7 +137,9 @@ public final class Studio {
 
     public func inspector(for id: String) -> Inspector? {
         guard let c = spec.root.find(id) else { return nil }
-        let act = latestFrame?.activations[id]
+        // Stats from an older architecture would describe the wrong component.
+        let frame = (sessionSpec == spec) ? latestFrame : nil
+        let act = frame?.activations[id]
         var meanAbs: Float?, zeros: Float?
         if let a = act, !a.data.isEmpty {
             meanAbs = a.data.reduce(0) { $0 + abs($1) } / Float(a.data.count)
@@ -153,7 +156,7 @@ public final class Studio {
     /// A component's own gradient norm, or for a group (MLP, block, ...) the
     /// combined norm of its parts: sqrt of the sum of their squares.
     func gradNorm(of c: Component) -> Float? {
-        guard let g = latestFrame?.gradNorms, !g.isEmpty else { return nil }
+        guard sessionSpec == spec, let g = latestFrame?.gradNorms, !g.isEmpty else { return nil }
         if let own = g[c.id] { return own }
         var sum: Float = 0, any = false
         c.walk { d, _ in if d.id != c.id, let v = g[d.id] { sum += v * v; any = true } }
@@ -193,8 +196,9 @@ public final class Studio {
         var cfg = trainConfig
         cfg.seed = trainConfig.seed   // same seed across runs: differences come from the architecture
         let s = try TrainingSession(spec: spec, corpus: corpus, config: cfg, kernels: kernels)
-        s.record.id = "run-\(runs.count + 1)"
-        s.record.label = label ?? (runs.isEmpty ? "Baseline" : "Run \(runs.count + 1)")
+        runCounter += 1
+        s.record.id = "run-\(runCounter)"
+        s.record.label = label ?? (runs.isEmpty ? "Baseline" : "Run \(runCounter)")
         session = s
         sessionSpec = spec
         runs.append(s.record)
@@ -222,6 +226,7 @@ public final class Studio {
     public func generate(prompt: String, maxNewTokens: Int, temperature: Float = 0.8,
                          onToken: (Frame) -> Bool) throws -> String {
         if session == nil || specChangedSinceRun { try startRun() }
+        view.mode = .inference
         let text = session!.generate(prompt: prompt, maxNewTokens: maxNewTokens, temperature: temperature) { f in
             latestFrame = f
             return onToken(f)

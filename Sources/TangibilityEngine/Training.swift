@@ -70,6 +70,8 @@ public final class TrainingSession {
     private let tape: Tape
     private let train: [Int], val: [Int]
     private var rng: RNG
+    /// Sampling stays random across generate() calls (the web asks for one token per call).
+    private var sampleRNG: RNG
     private var evalSeed: UInt64
     private var adamM: [UnsafeMutablePointer<Float>] = [], adamV: [UnsafeMutablePointer<Float>] = []
     private var lastLoss: Float?, lastValLoss: Float?, lastLR: Float?, lastTPS: Float?
@@ -89,6 +91,7 @@ public final class TrainingSession {
         self.model = model; self.config = config; tokenizer = tok
         tape = Tape(kernels: kernels)
         rng = RNG(seed: config.seed ^ 0xA5A5)
+        sampleRNG = RNG(seed: config.seed &* 0x9E37 ^ 0x5A17)
         evalSeed = config.seed ^ 0x5EED
         probeIds = Array(val[..<model.blockSize])
         parameterCount = model.parameterCount
@@ -188,7 +191,7 @@ public final class TrainingSession {
         let n = max(config.evalBatches, 1)
         for _ in 0..<n {
             tape.reset()
-            let (x, y) = batch(from: val, B: B, T: T, rng: &r)
+            let (x, y) = batch(from: val, B: B, T: T, rng: &sampleRNG)
             let (_, l) = model.forward(tape, ids: x, B: B, T: T, targets: y, training: false, rng: &dummy)
             total += l!.scalar
         }
@@ -241,14 +244,13 @@ public final class TrainingSession {
                          onToken: (Frame) -> Bool) -> String {
         var ids = tokenizer.encode(prompt)
         if ids.isEmpty { ids = [tokenizer.encode("\n").first ?? 0] }
-        var r = RNG(seed: config.seed &+ UInt64(step) &* 0x9E37)
         for _ in 0..<maxNewTokens {
             let ctx = Array(ids.suffix(model.blockSize))
             let probe = runProbe(ids: ctx)
             let lg = probe.logits!
             let V = lg.cols
             var row = Array(lg.data[((ctx.count - 1) * V)..<(ctx.count * V)])
-            let next = Self.sample(&row, temperature: temperature, topK: topK, rng: &r)
+            let next = Self.sample(&row, temperature: temperature, topK: topK, rng: &sampleRNG)
             ids.append(next)
             let frame = Frame(phase: .inference, step: step, loss: nil, valLoss: lastValLoss,
                               tokens: (ctx + [next]).map { tokenizer.display($0) }, newTokenIndex: ctx.count,

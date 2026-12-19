@@ -249,7 +249,7 @@ Likely later: export a design as runnable PyTorch `model.py` (the spec maps
   validation, layout determinism.
 - iPhone: XCTest + UI tests on a simulator booted by `scripts/test.sh`
   (template → edit → train → loss decreases → drill into MLP).
-- Chrome: Playwright (or Claude in Chrome) against the local Vite build with
+- Chrome: Playwright or other browser automation against the local Vite build with
   the same flow, plus a check that the Wasm engine's loss curve matches the
   native engine's for the same seed.
 - `scripts/test.sh` runs all of it and must be green before commit.

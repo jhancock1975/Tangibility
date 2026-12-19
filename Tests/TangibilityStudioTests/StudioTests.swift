@@ -56,4 +56,48 @@ import TangibilityStudio
         #expect(n == 5)
         #expect(text.hasPrefix("the ") && text.count == 9)
     }
+
+    @Test func runIdsStayUniqueAfterRemoval() throws {
+        let s = try small()
+        try s.train(steps: 1)
+        try s.apply(.setParam(componentID: "h.0.mlp", key: "mult", value: .int(2)))
+        try s.train(steps: 1)
+        s.removeRun(s.compareRuns()[0].id)
+        try s.apply(.setParam(componentID: "h.0.mlp", key: "mult", value: .int(3)))
+        try s.train(steps: 2)
+        let runs = s.compareRuns()
+        #expect(Set(runs.map(\.id)).count == runs.count)
+        #expect(runs.filter(\.isCurrent).count == 1)
+        #expect(runs.last?.steps == 2 && runs.first?.steps == 1)
+    }
+
+    @Test func inferenceFramesLayOutWithLongPrompt() throws {
+        let s = try small()
+        try s.train(steps: 2)
+        // Prompt longer than block_size (16): context is truncated, tokens = T + 1.
+        let prompt = String(repeating: "the lazy dog ", count: 3)
+        var tokens: [String] = []
+        try s.generate(prompt: prompt, maxNewTokens: 6) { f in
+            tokens.append(f.tokens[f.newTokenIndex!])
+            #expect(f.tokens.count == 17 && f.newTokenIndex == 16)
+            let g = s.scene(time: 1)
+            #expect(g.pulses.count == 1)
+            return true
+        }
+        #expect(s.view.mode == .inference)
+        // Successive one-token calls must not repeat the same random draw.
+        var singles: [String] = []
+        var text = "the "
+        for _ in 0..<12 { text = try s.generate(prompt: text, maxNewTokens: 1) { _ in true }; singles.append(String(text.last!)) }
+        #expect(Set(singles).count > 1)
+    }
+
+    @Test func inspectorIgnoresStaleFrame() throws {
+        let s = try small()
+        try s.apply(.setParam(componentID: "h.0.mlp", key: "mult", value: .int(2)))
+        try s.train(steps: 1)
+        #expect(s.inspector(for: "h.0.mlp.act")?.meanAbsActivation != nil)
+        try s.apply(.move(componentID: "h.0", toIndex: 1))
+        #expect(s.inspector(for: "h.0.mlp.act")?.meanAbsActivation == nil)
+    }
 }

@@ -24,7 +24,7 @@ export function labelTexture(text: string): LabelTex {
   g.lineJoin = 'round';
   lines.forEach((l, i) => {
     const y = pad / 2 + lh * (i + 0.5);
-    g.lineWidth = 9; g.strokeStyle = 'rgba(8,24,40,0.5)';
+    g.lineWidth = 13; g.strokeStyle = 'rgba(20,8,6,0.62)';
     g.strokeText(l, w / 2, y);
     g.fillStyle = '#fff';
     g.fillText(l, w / 2, y);

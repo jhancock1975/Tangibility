@@ -1,12 +1,12 @@
 import {
   AgXToneMapping, BoxGeometry, BufferGeometry, CatmullRomCurve3, Color, CylinderGeometry,
-  DataTexture, DirectionalLight, HemisphereLight, IcosahedronGeometry, InstancedMesh, Matrix4, Mesh,
+  DataTexture, DirectionalLight, FogExp2, HemisphereLight, IcosahedronGeometry, InstancedMesh, Matrix4, Mesh,
   MeshBasicNodeMaterial, NearestFilter, Object3D, PerspectiveCamera, PlaneGeometry, PMREMGenerator, Quaternion,
   Raycaster, RenderPipeline, RGBAFormat, Scene, SphereGeometry, Sprite, SRGBColorSpace, TubeGeometry,
   UnsignedByteType, Vector2, Vector3, WebGPURenderer, PCFShadowMap,
 } from 'three/webgpu';
 import {
-  exp, float, fog, mix, mrt, normalView, output, pass, positionView, positionWorld, vec3, vec4,
+  convertToTexture, float, mix, mrt, saturation, uniform, uv, normalView, output, pass, vec4,
   velocity as velocityNode,
 } from 'three/tsl';
 import { bloom } from 'three/addons/tsl/display/BloomNode.js';
@@ -97,10 +97,11 @@ export class SceneRenderer {
 
   private renderer: WebGPURenderer;
   private pipeline!: RenderPipeline;
+  private shift = uniform(new Vector2(0, 0));
   private sky = new Sky();
   private envSky = new Sky();
-  private sun = new DirectionalLight(0xffd9a8, 4.2);
-  private hemi = new HemisphereLight(0xbfd8ee, 0xb89a72, 0.3);
+  private sun = new DirectionalLight(0xffb464, 6.5);
+  private hemi = new HemisphereLight(0x5f9ae0, 0x8a5a30, 0.34);
   private fogColor = new Color(1, 0.82, 0.62);
   private pmrem?: PMREMGenerator;
 
@@ -148,7 +149,7 @@ export class SceneRenderer {
     };
     this.renderer = new WebGPURenderer({ canvas, antialias: false, powerPreference: 'high-performance' });
     this.renderer.toneMapping = AgXToneMapping;
-    this.renderer.toneMappingExposure = 1.35;
+    this.renderer.toneMappingExposure = 1.15;
     this.renderer.shadowMap.enabled = this.opts.shadows;
     this.renderer.shadowMap.type = PCFShadowMap;
 
@@ -163,7 +164,7 @@ export class SceneRenderer {
     const ocean = makeMaterial('ground');
     ocean.apply({ r: 0.8, g: 0.7, b: 0.55, a: 1 }, 0, 0);
     const oceanMesh = new Mesh(new PlaneGeometry(6000, 6000), ocean.material);
-    oceanMesh.rotation.x = -Math.PI / 2; oceanMesh.position.y = -0.05; oceanMesh.receiveShadow = this.opts.shadows;
+    oceanMesh.rotation.x = -Math.PI / 2; oceanMesh.position.y = -0.05; // water takes no shadows: the shadow frustum edge would show as bars
     this.scene.add(oceanMesh);
 
     this.resizeObs = new ResizeObserver(() => this.resize());
@@ -180,7 +181,7 @@ export class SceneRenderer {
     this.sun.shadow.normalBias = 0.06;
     this.sun.shadow.radius = 2.5;
     this.scene.add(this.sun, this.sun.target, this.hemi);
-    this.scene.environmentIntensity = 0.3;
+    this.scene.environmentIntensity = 0.28;
     this.scene.fog = null;
   }
 
@@ -197,12 +198,8 @@ export class SceneRenderer {
   }
 
   private buildFog() {
-    // Height-biased exponential haze: thicker low and far away, so distant districts melt into the warm horizon.
-    const dist = positionView.length();
-    const low = exp(positionWorld.y.max(0).mul(-0.04));
-    const density = float(0.0017).mul(float(0.3).add(low.mul(0.9)));
-    const factor = float(1).sub(exp(dist.mul(density).negate()));
-    this.scene.fogNode = fog(vec3(this.fogColor as any), factor);
+    // Exponential haze; the colour object is shared so updateEnvironment can retint it.
+    this.scene.fog = new FogExp2(this.fogColor, 0.0012);
   }
 
   private buildPipeline() {
@@ -225,15 +222,17 @@ export class SceneRenderer {
       const aoTex = aoPass.getTextureNode().r;
       color = vec4(color.rgb.mul(mix(float(1), aoTex, 0.9)), color.a);
     }
+    color = vec4(saturation(color.rgb, 1.22), color.a); // AgX desaturates; push warm/cool contrast back
     if (needTAA) {
       color = traa(color, depth, scenePass.getTextureNode('velocity'), this.camera);
     }
     let out = color;
     if (this.opts.bloom) {
-      const b = bloom(color, 0.55, 0.85, 0.95);
+      const b = bloom(color, 0.85, 0.9, 0.8);
       out = color.add(b);
     }
-    this.pipeline = new RenderPipeline(this.renderer, out);
+    // Re-sample so the scene is framed in the area between UI panels (TRAA owns camera view offsets).
+    this.pipeline = new RenderPipeline(this.renderer, convertToTexture(out).sample(uv().add(this.shift)));
   }
 
   private resize() {
@@ -247,10 +246,8 @@ export class SceneRenderer {
 
   private updateEnvironment(g: SceneGraph) {
     const sunDir = new Vector3(g.sunDirection.x, g.sunDirection.y, g.sunDirection.z).normalize();
-    this.fogColor.setRGB(g.hazeColor.r, g.hazeColor.g, g.hazeColor.b);
+    this.fogColor.setRGB(g.hazeColor.r * 1.0, g.hazeColor.g * 0.74, g.hazeColor.b * 0.46); // golden-hour amber
     this.sky.set(sunDir, this.fogColor);
-    this.hemi.color.setRGB(0.55 + this.fogColor.r * 0.1, 0.72, 0.9);
-    this.hemi.groundColor.setRGB(this.fogColor.r * 0.7, this.fogColor.g * 0.58, this.fogColor.b * 0.42);
     const key = [sunDir.x, sunDir.y, sunDir.z, this.fogColor.r, this.fogColor.g, this.fogColor.b].map((n) => n.toFixed(3)).join(',');
     if (key !== this.envKey && this.pmrem) {
       this.envKey = key;
@@ -289,6 +286,17 @@ export class SceneRenderer {
   setLodLevel(level: number) { this.maxLod = level; this.entries.forEach((e) => this.applyVisibility(e)); }
 
   setTime(t: number) { this.time = t; }
+
+  /**
+   * Pixels of the canvas covered by UI panels. The view centre shifts into the free area so the
+   * scene is framed between the panels instead of behind them.
+   */
+  setViewInsets(left: number, right: number, top: number, bottom: number) {
+    const w = Math.max(1, this.canvas.clientWidth), hgt = Math.max(1, this.canvas.clientHeight);
+    // The free area's centre in uv (y down); the image is re-sampled so the scene centre lands there.
+    const cx = (left + (w - right)) / 2 / w, cy = (top + (hgt - bottom)) / 2 / hgt;
+    this.shift.value.set(0.5 - cx, 0.5 - cy);
+  }
 
   /** Highlights every primitive belonging to this component (null clears). */
   setHighlight(componentID: string | null) {
@@ -349,7 +357,9 @@ export class SceneRenderer {
     const rect = this.canvas.getBoundingClientRect();
     const ndc = locked
       ? new Vector2(0, 0)
-      : new Vector2(((cx - rect.left) / rect.width) * 2 - 1, -(((cy - rect.top) / rect.height) * 2 - 1));
+      : new Vector2(
+        ((cx - rect.left) / rect.width + this.shift.value.x) * 2 - 1,
+        -(((cy - rect.top) / rect.height + this.shift.value.y) * 2 - 1));
     this.raycaster.setFromCamera(ndc, this.camera);
     const targets: Object3D[] = [];
     for (const e of this.entries.values()) {
@@ -408,7 +418,7 @@ export class SceneRenderer {
       default: {
         const pm = makeMaterial(p.material);
         const mesh = new Mesh(G[kind], pm.material);
-        const lit = p.material === 'marble' || p.material === 'ground' || p.material === 'crystal';
+        const lit = p.material === 'marble' || p.material === 'crystal';
         mesh.castShadow = this.opts.shadows && (p.material === 'marble' || p.material === 'crystal');
         mesh.receiveShadow = this.opts.shadows && lit;
         e.mat = pm; obj = mesh;
@@ -564,7 +574,7 @@ export class SceneRenderer {
       case 'cloud': o.scale.setScalar(Math.max(1e-4, e.appear)); break;
       case 'tube': o.scale.setScalar(1); o.position.copy(e.pos); break;
       case 'label': {
-        const h = e.scl.x * 1.35 * e.appear;
+        const h = e.scl.x * 1.8 * e.appear;
         o.scale.set(h * e.aspect, h, 1);
         break;
       }
@@ -617,7 +627,10 @@ export class SceneRenderer {
       const cur = this.pulses.get(d.id);
       if (cur && samePath(cur.def.path, d.path) && cur.def.size === d.size && cur.def.text === d.text
         && cur.def.color.r === d.color.r && cur.def.color.g === d.color.g && cur.def.color.b === d.color.b) {
-        cur.def = d; continue;
+        // A pulse that is still travelling keeps its schedule, so periodic scene refreshes don't restart it.
+        const running = this.time < cur.def.startTime + cur.def.duration;
+        cur.def = running ? { ...d, startTime: cur.def.startTime, duration: cur.def.duration } : d;
+        continue;
       }
       if (cur) { this.disposePulse(cur); this.pulses.delete(d.id); }
       if (d.path.length < 2) continue;
@@ -727,9 +740,11 @@ export class SceneRenderer {
         // Distance culling: fade a label out once it is too small on screen to read.
         const sp = e.obj as Sprite;
         const dist = sp.position.distanceTo(camPos);
-        const apparent = (e.scl.x * 1.35) / Math.max(0.01, dist);
-        const near = e.prim.lod > 0 ? 0.045 : 0.02;
-        const k = clamp01((apparent - near * 0.35) / (near * 0.65));
+        const apparent = (e.scl.x * 1.8) / Math.max(0.01, dist);
+        // minor (small or lod>0) labels need to be bigger on screen to survive
+        const minor = e.prim.lod > 0 || e.scl.x < 0.7;
+        const full = minor ? 0.05 : 0.026;
+        const k = clamp01((apparent - full * 0.4) / (full * 0.6));
         sp.visible = e.prim.lod <= this.maxLod && k > 0.01 && dist > 0.5;
         sp.material.opacity = k * Math.min(1, e.appear);
       }

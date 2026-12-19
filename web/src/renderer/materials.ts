@@ -63,8 +63,8 @@ function ground(): PrimMaterial {
   const calm = exp(positionView.length().mul(-0.012)); // flatten ripples with distance (no grazing-angle artifacts)
   const slope = vec3(n1.mul(0.05).add(n2.mul(0.035)).mul(calm), 1.0, n2.mul(0.05).add(n1.mul(0.035)).mul(calm));
   m.normalNode = transformNormalToView(normalize(slope));
-  const deep = vec3(0.004, 0.09, 0.12);
-  const shallow = vec3(0.02, 0.32, 0.34);
+  const deep = vec3(0.002, 0.045, 0.085);
+  const shallow = vec3(0.01, 0.2, 0.27);
   m.colorNode = mix(deep, shallow, n3.mul(0.5).add(0.5)).mul(materialColor.mul(0.5).add(0.5));
   m.roughness = 0.07;
   m.metalness = 0.0;
@@ -93,13 +93,14 @@ function crystal(): PrimMaterial {
   const f = fresnel(2.2);
   const em = new Color();
   // Edge-lit core glow, so towers read as lit from within and feed the bloom.
-  m.emissiveNode = materialEmissive.mul(float(0.35).add(f.mul(1.4)));
+  const spark = mx_noise_float(positionWorld.mul(14.0).add(vec3(0, time.mul(0.7), 0))).max(0).pow(6.0).mul(9.0);
+  m.emissiveNode = materialEmissive.mul(float(0.7).add(f.mul(1.8)).add(spark));
   return {
     material: m,
     apply(c, e, boost) {
       m.color.setRGB(c.r, c.g, c.b);
       m.attenuationColor.setRGB(c.r, c.g, c.b);
-      em.setRGB(c.r, c.g, c.b).multiplyScalar(e * 0.9 + boost * 1.2);
+      em.setRGB(c.r, c.g, c.b).multiplyScalar(e * 1.4 + 0.5 + boost * 1.2);
       m.emissive.copy(em);
       m.transmission = Math.min(0.92, 1.0 - c.a * 0.15);
     },

@@ -146,8 +146,18 @@ public final class Studio {
             id: c.id, name: c.name, kind: c.kind, explanation: template.explain(kind: c.kind),
             fields: template.paramDefs(forKind: c.kind).map { ParamField(def: $0, value: c.params[$0.key] ?? $0.defaultValue) },
             structuralEdits: template.structuralEdits(for: c, in: spec).sorted { $0.rawValue < $1.rawValue },
-            gradNorm: latestFrame?.gradNorms[c.id], meanAbsActivation: meanAbs, zeroFraction: zeros,
+            gradNorm: gradNorm(of: c), meanAbsActivation: meanAbs, zeroFraction: zeros,
             issues: issues.filter { $0.componentID == c.id }.map(\.message))
+    }
+
+    /// A component's own gradient norm, or for a group (MLP, block, ...) the
+    /// combined norm of its parts: sqrt of the sum of their squares.
+    func gradNorm(of c: Component) -> Float? {
+        guard let g = latestFrame?.gradNorms, !g.isEmpty else { return nil }
+        if let own = g[c.id] { return own }
+        var sum: Float = 0, any = false
+        c.walk { d, _ in if d.id != c.id, let v = g[d.id] { sum += v * v; any = true } }
+        return any ? sum.squareRoot() : nil
     }
 
     // MARK: View

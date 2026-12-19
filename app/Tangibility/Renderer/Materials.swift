@@ -10,12 +10,14 @@ final class MaterialKit {
     let marbleTexture: TextureResource?
     let sandTexture: TextureResource?
     let flowTexture: TextureResource?
+    let rippleTexture: TextureResource?
     private var rampCache: [String: TextureResource] = [:]
 
     init() {
         marbleTexture = Textures.resource(Textures.marble())
         sandTexture = Textures.resource(Textures.sand())
         flowTexture = Textures.resource(Textures.flow(), semantic: .color)
+        rippleTexture = try? TextureResource(image: Textures.rippleNormal(), options: .init(semantic: .normal))
     }
 
     func ramp(for color: RGBA) -> TextureResource? {
@@ -44,11 +46,16 @@ final class MaterialKit {
             m.textureCoordinateTransform = .init(scale: Self.uvScale(p.scale))
             return m
         case .ground:
+            // Turquoise water: glossy, rippled, reflecting the sky. Marble districts stand in it as islands.
             var m = PhysicallyBasedMaterial()
-            m.baseColor = .init(tint: p.color.uiColor, texture: sandTexture.map { .init($0) })
-            m.roughness = .init(floatLiteral: 0.85)
+            m.baseColor = .init(tint: UIColor(red: 0.03, green: 0.46, blue: 0.50, alpha: 1))
+            m.roughness = .init(floatLiteral: 0.07)
             m.metallic = .init(floatLiteral: 0.0)
-            m.textureCoordinateTransform = .init(scale: SIMD2(max(1, p.scale.x / 8), max(1, p.scale.z / 8)))
+            m.specular = .init(floatLiteral: 1.0)
+            m.clearcoat = .init(floatLiteral: 1.0)
+            m.clearcoatRoughness = .init(floatLiteral: 0.04)
+            if let r = rippleTexture { m.normal = .init(texture: .init(r)); }
+            m.textureCoordinateTransform = .init(scale: SIMD2(Self.waterTiles, Self.waterTiles))
             return m
         case .crystal:
             var m = PhysicallyBasedMaterial()
@@ -60,7 +67,7 @@ final class MaterialKit {
             m.clearcoatRoughness = .init(floatLiteral: 0.02)
             m.blending = .transparent(opacity: .init(floatLiteral: Float(min(0.8, max(0.35, p.color.a * 0.75)))))
             m.emissiveColor = .init(color: p.color.uiColor)
-            m.emissiveIntensity = max(0.25, p.emissive) * 1.4
+            m.emissiveIntensity = max(0.35, p.emissive) * 2.6
             return m
         case .glass:
             var m = PhysicallyBasedMaterial()
@@ -70,8 +77,8 @@ final class MaterialKit {
             m.specular = .init(floatLiteral: 1.0)
             m.clearcoat = .init(floatLiteral: 1.0)
             m.clearcoatRoughness = .init(floatLiteral: 0.02)
-            m.blending = .transparent(opacity: .init(floatLiteral: Float(max(0.12, min(0.5, p.color.a * 0.8)))))
-            if p.emissive > 0 { m.emissiveColor = .init(color: p.color.uiColor); m.emissiveIntensity = p.emissive }
+            m.blending = .transparent(opacity: .init(floatLiteral: Float(max(0.42, min(0.6, p.color.a * 1.8)))))
+            m.emissiveColor = .init(color: UIColor(red: 0.2, green: 0.8, blue: 0.8, alpha: 1)); m.emissiveIntensity = 0.25 + p.emissive
             return m
         case .lightLiquid:
             var m = PhysicallyBasedMaterial()
@@ -79,7 +86,7 @@ final class MaterialKit {
             m.roughness = .init(floatLiteral: 0.12)
             m.clearcoat = .init(floatLiteral: 0.8)
             m.emissiveColor = .init(color: p.color.uiColor, texture: p.shape == .tube ? flowTexture.map { .init($0) } : nil)
-            m.emissiveIntensity = max(0.6, p.emissive) * 1.6
+            m.emissiveIntensity = max(0.8, p.emissive) * 2.4
             return m
         case .glow:
             if p.shape == .heatmap { return UnlitMaterial(color: .white) }
@@ -92,6 +99,7 @@ final class MaterialKit {
         }
     }
 
+    static let waterTiles: Float = 420
     static func uvScale(_ s: Vec3) -> SIMD2<Float> {
         let m = max(s.x, s.y, s.z)
         return SIMD2(max(0.6, min(4, m / 6)), max(0.6, min(4, m / 6)))

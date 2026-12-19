@@ -13,10 +13,10 @@ enum SkyEnvironment {
     }
 
     static func skyColor(_ d: SIMD3<Float>, sun: SIMD3<Float>, haze: SIMD3<Float>) -> SIMD3<Float> {
-        let zenith = SIMD3<Float>(0.28, 0.42, 0.66)
-        let upperMid = SIMD3<Float>(0.72, 0.70, 0.68)
+        let zenith = SIMD3<Float>(0.16, 0.34, 0.70)
+        let upperMid = SIMD3<Float>(0.42, 0.58, 0.82)
         let gold = SIMD3<Float>(1.0, 0.70, 0.40)
-        let sea = SIMD3<Float>(0.62, 0.50, 0.38)   // warm sand bounce; the visible sea is a real plane
+        let sea = SIMD3<Float>(0.08, 0.50, 0.54)   // turquoise water bounce: cool fill in the shadows
         let y = d.y
         var c: SIMD3<Float>
         if y >= 0 {

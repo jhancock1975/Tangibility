@@ -62,7 +62,7 @@ enum Textures {
             let fine = pow(1 - abs(sin(t * 4.3 + warp * 9)), 22) * 0.35
             let cloud = fbm(u * 2, v * 2, base: base * 2, seed: 5)
             let shade = 0.96 - 0.07 * cloud - 0.30 * vein - 0.10 * fine
-            return SIMD4(shade * 1.0, shade * 0.985, shade * 0.95, 1)
+            return SIMD4(shade, shade * 0.995, shade * 0.98, 1)
         }
     }
 
@@ -93,5 +93,25 @@ enum Textures {
             let k = 0.22 + 0.78 * v
             return SIMD4(color.r * k * 1.5, color.g * k * 1.5, color.b * k * 1.5, 1)
         }
+    }
+
+    /// Tileable ripple normal map for the water (tangent-space, encoded 0...1, stored linear).
+    static func rippleNormal(size: Int = 256) -> CGImage {
+        let base = 8
+        func h(_ x: Int, _ y: Int) -> Float {
+            let u = Float((x + size) % size) / Float(size) * Float(base), v = Float((y + size) % size) / Float(size) * Float(base)
+            return fbm(u, v, base: base, seed: 91) * 0.8 + 0.2 * fbm(u * 2.3 + 1, v * 2.3 + 4, base: base * 2, seed: 13)
+        }
+        var bytes = [UInt8](repeating: 255, count: size * size * 4)
+        for y in 0..<size { for x in 0..<size {
+            let dx = (h(x + 1, y) - h(x - 1, y)) * 7, dy = (h(x, y + 1) - h(x, y - 1)) * 7
+            let n = simd_normalize(SIMD3<Float>(-dx, -dy, 1))
+            let i = (y * size + x) * 4
+            bytes[i] = UInt8((n.x * 0.5 + 0.5) * 255); bytes[i + 1] = UInt8((n.y * 0.5 + 0.5) * 255); bytes[i + 2] = UInt8((n.z * 0.5 + 0.5) * 255)
+        } }
+        return CGImage(width: size, height: size, bitsPerComponent: 8, bitsPerPixel: 32, bytesPerRow: size * 4,
+                       space: CGColorSpace(name: CGColorSpace.linearSRGB)!,
+                       bitmapInfo: CGBitmapInfo(rawValue: CGImageAlphaInfo.premultipliedLast.rawValue),
+                       provider: CGDataProvider(data: Data(bytes) as CFData)!, decode: nil, shouldInterpolate: true, intent: .defaultIntent)!
     }
 }

@@ -15,6 +15,7 @@ final class FlyCamera {
     private struct Flight { var fromPos, fromTarget, toPos, toTarget: SIMD3<Float>; var start: Double; var duration: Double }
     private var flight: Flight?
     var isFlying: Bool { flight != nil }
+    func cancelFlight() { flight = nil }
 
     var forward: SIMD3<Float> {
         SIMD3(sin(yaw) * cos(pitch), sin(pitch), cos(yaw) * cos(pitch))

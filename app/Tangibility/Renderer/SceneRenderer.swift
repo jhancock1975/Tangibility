@@ -72,10 +72,6 @@ final class SceneRenderer {
         anchor.addChild(cameraEntity)
         arView.scene.addAnchor(anchor)
 
-        // sea beyond the island
-        sea = ModelEntity(mesh: .generatePlane(width: 8000, depth: 8000), materials: [Self.seaMaterial()])
-        sea.position = [0, -0.45, 0]
-        content.addChild(sea)
 
         camera.set(position: [46, 26, -22], target: [0, 3, 40])
         camera.apply(to: cameraEntity)
@@ -85,7 +81,7 @@ final class SceneRenderer {
         if #available(iOS 27, *) {
             cameraEntity.components.set(BloomComponent(scope: .unbounded))
             var o = BloomOptionsComponent()
-            o.strength = 1.0; o.threshold = 0.65; o.blurRadius = 12
+            o.strength = 1.5; o.threshold = 0.55; o.blurRadius = 12
             cameraEntity.components.set(o)
         } else {
             postFX = PostFX()
@@ -144,13 +140,16 @@ final class SceneRenderer {
 
     private func transform(for p: Primitive) -> Transform {
         var s = p.scale.simd
+        var pos = p.position.simd
+        if p.shape == .box && p.material == .ground { pos.x = 0 }
         switch p.shape {
         case .tube, .cloud: s = [1, 1, 1]
         case .label: s = SIMD3(repeating: p.scale.x / Self.labelFont)
+        case .box where p.material == .ground: s = [8000, max(p.scale.y, 0.2), 8000]
         case .heatmap: s = [p.scale.x, p.scale.y, 1]
         default: break
         }
-        return Transform(scale: s, rotation: eulerQuat(p.rotation), translation: p.position.simd)
+        return Transform(scale: s, rotation: eulerQuat(p.rotation), translation: pos)
     }
 
     private func grow(_ e: Entity, to p: Primitive) {
@@ -284,11 +283,11 @@ final class SceneRenderer {
             um.faceCulling = .front
             skyDome = ModelEntity(mesh: .generateSphere(radius: 3000), materials: [um])
             content.addChild(skyDome)
-            arView.environment.lighting.intensityExponent = 0.4
+            arView.environment.lighting.intensityExponent = -0.15
         }
         sunLight.removeFromParent()
         let l = Entity()
-        var d = DirectionalLightComponent(color: UIColor(red: 1, green: 0.88, blue: 0.72, alpha: 1), intensity: 4200, isRealWorldProxy: false)
+        var d = DirectionalLightComponent(color: UIColor(red: 1, green: 0.82, blue: 0.64, alpha: 1), intensity: 6500, isRealWorldProxy: false)
         d.isRealWorldProxy = false
         l.components.set(d)
         l.components.set(DirectionalLightComponent.Shadow(maximumDistance: 260, depthBias: 0.6))
@@ -374,12 +373,34 @@ final class SceneRenderer {
         if camera.update(now: clock) { camera.apply(to: cameraEntity) }
         updatePulses()
         updateFlow()
+        updateWater()
+        updateLabels()
         updateColorTweens()
         dying.removeAll { (e, deadline) in
             if clock >= deadline { e.removeFromParent(); return true }
             return false
         }
         frameStats(dt)
+    }
+
+    private func updateWater() {
+        for r in records.values where r.prim.material == .ground {
+            guard var mc = r.entity.model, var m = mc.materials.first as? PhysicallyBasedMaterial else { continue }
+            m.textureCoordinateTransform.offset = [Float(clock * 0.004).truncatingRemainder(dividingBy: 1), Float(clock * 0.0027).truncatingRemainder(dividingBy: 1)]
+            mc.materials = [m]; r.entity.model = mc
+        }
+    }
+
+    private var labelPhase = 0
+    /// Far labels are hidden so the overview isn't a soup of tiny text.
+    private func updateLabels() {
+        labelPhase += 1
+        guard labelPhase % 6 == 0 else { return }
+        let cam = camera.position
+        for r in records.values where r.prim.shape == .label {
+            let d = simd_distance(cam, r.entity.position)
+            r.entity.isEnabled = r.prim.lod <= maxLOD && d < max(30, r.prim.scale.x * 110)
+        }
     }
 
     private func updateFlow() {
@@ -429,7 +450,7 @@ final class SceneRenderer {
     }
 
     func jump(to v: Viewpoint) {
-        camera.set(position: v.position.simd, target: v.target.simd); camera.apply(to: cameraEntity)
+        camera.cancelFlight(); camera.set(position: v.position.simd, target: v.target.simd); camera.apply(to: cameraEntity)
     }
 
     /// World-space bounds of everything that belongs to a component.
@@ -447,7 +468,7 @@ final class SceneRenderer {
         guard let b = bounds(ofComponent: id) else { return nil }
         let c = (b.min + b.max) / 2, ext = b.max - b.min
         let r = max(ext.x, ext.y, ext.z) * 0.5
-        let d = max(12, r * 3.0 + 8)
+        let d = max(24, r * 3.8 + 12)
         let dir = simd_normalize(SIMD3<Float>(0.45, 0.5, -1))
         return (c + dir * d, c)
     }
@@ -459,7 +480,7 @@ final class SceneRenderer {
 
     func jump(toComponent id: String) {
         guard let f = framing(componentID: id) else { return }
-        camera.set(position: f.position, target: f.target); camera.apply(to: cameraEntity)
+        camera.cancelFlight(); camera.set(position: f.position, target: f.target); camera.apply(to: cameraEntity)
     }
 
     func hit(at point: CGPoint) -> SceneHit? {

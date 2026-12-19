@@ -3,39 +3,87 @@ import XCTest
 final class TangibilityUITests: XCTestCase {
     @MainActor override func setUp() async throws { continueAfterFailure = false }
 
-    @MainActor func testLaunchShowsSceneAndViewpoints() {
+    @MainActor func launch(_ args: [String]) -> XCUIApplication {
         let app = XCUIApplication()
+        app.launchArguments = ["--reset"] + args
         app.launch()
-        XCTAssertTrue(app.otherElements["scene"].waitForExistence(timeout: 20))
-        XCTAssertTrue(app.buttons["vp-Overview"].waitForExistence(timeout: 5))
-        XCTAssertTrue(app.staticTexts["status"].label.contains("none"))
+        return app
     }
 
-    /// Tap the MLP in the middle of the screen: it must open (drill down) and the status must say so.
-    @MainActor func testTapMLPDrillsDown() {
-        let app = XCUIApplication()
-        app.launchArguments = ["--focus=h.0.mlp"]
-        app.launch()
+    @MainActor func wait(_ app: XCUIApplication, _ element: XCUIElement, _ format: String, timeout: TimeInterval = 60, file: StaticString = #filePath, line: UInt = #line) {
+        let e = expectation(for: NSPredicate(format: format), evaluatedWith: element)
+        XCTWaiter().wait(for: [e], timeout: timeout)
+        XCTAssertTrue(NSPredicate(format: format).evaluate(with: element), "\(element) never matched \(format)", file: file, line: line)
+    }
+
+    @MainActor func testTemplatePickerThenTrain() {
+        let app = launch(["--detent=medium"])
+        app.buttons["template-transformer"].tap()
+        let train = app.buttons["trainButton"]
+        XCTAssertTrue(train.waitForExistence(timeout: 20))
+        train.tap()
+        wait(app, app.staticTexts["stepLabel"], "label.intValue > 0")
+        wait(app, app.staticTexts["lossLabel"], "label != '—'")
+        app.buttons["pauseButton"].tap()
+        XCTAssertTrue(app.buttons["trainButton"].waitForExistence(timeout: 10))
+    }
+
+    /// Template -> Train -> MLP activation to relu -> Train again -> two runs -> Inference writes characters.
+    @MainActor func testFullDesignLoop() {
+        let app = launch(["--detent=medium"])
+        app.buttons["template-transformer"].tap()
+        XCTAssertTrue(app.buttons["trainButton"].waitForExistence(timeout: 20))
+        app.buttons["trainButton"].tap()
+        wait(app, app.staticTexts["stepLabel"], "label.intValue >= 3")
+        app.buttons["pauseButton"].tap()
+
+        // Open Block 1 > MLP and select Activation.
+        app.buttons["Model"].tap()
+        app.buttons["Sheet Grabber"].press(forDuration: 0.1, thenDragTo: app.staticTexts["stepLabel"])
+        let toggleBlock = app.buttons["toggle-h.0"]
+        if !toggleBlock.waitForExistence(timeout: 10) { XCTFail("DUMP " + app.debugDescription.replacingOccurrences(of: "\n", with: " ~ ")) }
+        XCTAssertTrue(toggleBlock.exists)
+        toggleBlock.tap()
+        let toggleMLP = app.buttons["toggle-h.0.mlp"]
+        for _ in 0..<5 where !toggleMLP.exists { app.buttons["Sheet Grabber"].swipeUp() }
+        XCTAssertTrue(toggleMLP.waitForExistence(timeout: 10), app.debugDescription)
+        toggleMLP.tap()
+        let act = app.otherElements["row-h.0.mlp.act"]
+        for _ in 0..<5 where !act.exists { app.buttons["Sheet Grabber"].swipeUp() }
+        XCTAssertTrue(act.waitForExistence(timeout: 10))
+        act.staticTexts["Activation"].tap()
+        app.buttons["Inspect"].tap()
+        XCTAssertTrue(app.staticTexts["inspectorTitle"].waitForExistence(timeout: 10))
+        XCTAssertEqual(app.staticTexts["inspectorTitle"].label, "Activation")
+        app.buttons["relu"].tap()
+        let grab = app.buttons["Sheet Grabber"]
+        grab.press(forDuration: 0.1, thenDragTo: app.buttons["vp-Overview"])
+
+        // Train again: a second run starts.
+        app.buttons["trainButton"].tap()
+        wait(app, app.staticTexts["stepLabel"], "label.intValue >= 3")
+        app.buttons["pauseButton"].tap()
+        app.buttons["Runs"].tap()
+        let count = app.staticTexts["runCount"]
+        XCTAssertTrue(count.waitForExistence(timeout: 10))
+        XCTAssertEqual(count.label, "2 runs")
+
+        // Inference.
+        app.buttons["Generate"].tap()
+        app.buttons["generateButton"].tap()
+        wait(app, app.staticTexts["charCount"], "label != '0 chars'", timeout: 30)
+        app.buttons["stopButton"].tap()
+        XCTAssertTrue(app.buttons["generateButton"].waitForExistence(timeout: 30))
+    }
+
+    @MainActor func testTapMLPInSceneOpensInspector() {
+        let app = launch(["--template", "--focus=h.0.mlp"])
         let scene = app.otherElements["scene"]
         XCTAssertTrue(scene.waitForExistence(timeout: 20))
-        let status = app.staticTexts["status"]
-        XCTAssertTrue(status.label.contains("none"))
-        scene.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.55)).tap()
-        let opened = NSPredicate(format: "label CONTAINS 'h.0.mlp'")
-        expectation(for: opened, evaluatedWith: status)
-        waitForExpectations(timeout: 10)
-        XCTAssertTrue(app.staticTexts["info"].waitForExistence(timeout: 5))
-    }
-
-    @MainActor func testViewpointButtonAndCollapse() {
-        let app = XCUIApplication()
-        app.launchArguments = ["--expand=h.0.mlp"]
-        app.launch()
-        let status = app.staticTexts["status"]
-        XCTAssertTrue(status.waitForExistence(timeout: 20))
-        XCTAssertTrue(status.label.contains("h.0.mlp"))
-        app.buttons["vp-Block 1"].tap()
-        app.buttons["collapse"].tap()
-        XCTAssertTrue(status.label.contains("none"))
+        sleep(3)
+        scene.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.5)).tap()
+        let title = app.staticTexts["inspectorTitle"]
+        XCTAssertTrue(title.waitForExistence(timeout: 10))
+        XCTAssertEqual(title.label, "MLP")
     }
 }

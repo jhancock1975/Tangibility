@@ -36,7 +36,7 @@ ONLY=(-only-testing:TangibilityTests)
 [[ "${1:-}" == "--ui" ]] && ONLY=()
 echo "== app tests on $SIM_NAME ($UDID)"
 (cd app && command -v xcodegen >/dev/null && xcodegen generate --quiet)
-xcodebuild test -project app/Tangibility.xcodeproj -scheme Tangibility -destination "id=$UDID" \
+xcodebuild test -project app/Tangibility.xcodeproj -scheme Tangibility -configuration Fast -destination "id=$UDID" \
     ${ONLY[@]+"${ONLY[@]}"} > "$LOG" 2>&1
 status=$?
 grep -E "^(✔|✘|Test Case .*(passed|failed)|.*error:|\*\* TEST)" "$LOG" | tail -40

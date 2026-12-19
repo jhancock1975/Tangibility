@@ -4,43 +4,11 @@
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <title>Tangibility</title>
-  <style>
-    html, body { margin: 0; height: 100%; background: #0b1519; overflow: hidden; color: #e8f3f2;
-      font: 13px/1.45 -apple-system, "SF Pro Text", system-ui, sans-serif; }
-    canvas { position: fixed; inset: 0; width: 100vw; height: 100vh; display: block; outline: none; }
-    .panel { position: fixed; padding: 10px 14px; border-radius: 12px; backdrop-filter: blur(14px);
-      background: rgba(12, 28, 34, 0.55); border: 1px solid rgba(160, 230, 225, 0.18); }
-    #top { top: 14px; left: 14px; display: flex; gap: 10px; align-items: center; }
-    #top select { background: rgba(0,0,0,.35); color: inherit; border: 1px solid rgba(160,230,225,.3);
-      border-radius: 8px; padding: 4px 8px; font: inherit; }
-    #help { bottom: 14px; left: 14px; max-width: 340px; }
-    #help b { color: #8fe9df; font-weight: 600; }
-    #help kbd { background: rgba(255,255,255,.12); border-radius: 4px; padding: 0 5px; font: 12px ui-monospace, monospace; }
-    #stats { top: 14px; right: 14px; font: 12px ui-monospace, monospace; color: #9cd; white-space: pre; }
-    #vps { bottom: 14px; right: 14px; display: flex; gap: 6px; flex-wrap: wrap; max-width: 55vw; justify-content: flex-end; }
-    #vps button { background: rgba(0,0,0,.35); color: inherit; border: 1px solid rgba(160,230,225,.3);
-      border-radius: 8px; padding: 3px 9px; font: inherit; cursor: pointer; }
-    #vps button:hover { background: rgba(60,150,150,.45); }
-    #picked { top: 62px; left: 14px; display: none; color: #ffe39a; }
-    #err { top: 50%; left: 50%; transform: translate(-50%,-50%); display: none; max-width: 420px; }
-    #crosshair { position: fixed; left: 50%; top: 50%; width: 6px; height: 6px; margin: -3px; border-radius: 50%;
-      background: rgba(255,255,255,.7); display: none; pointer-events: none; }
-  </style>
 </head>
 <body>
   <canvas id="view"></canvas>
   <div id="crosshair"></div>
-  <div id="top" class="panel"><b>Tangibility</b><select id="fixture"></select></div>
-  <div id="picked" class="panel"></div>
-  <div id="stats" class="panel"></div>
-  <div id="vps" class="panel"></div>
-  <div id="help" class="panel">
-    <b>Fly</b>: click empty space to capture the mouse, <kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> move,
-    <kbd>Q</kbd>/<kbd>E</kbd> down/up, <kbd>Shift</kbd> x8, wheel = speed, <kbd>Esc</kbd> releases.<br />
-    <b>Look</b>: drag to look, click a component to select it. <kbd>1</kbd>-<kbd>9</kbd> fly to viewpoints.
-    <kbd>H</kbd> hides this.
-  </div>
-  <div id="err" class="panel"></div>
+  <div id="app"></div>
   <script type="module" src="/src/main.ts"></script>
 </body>
 </html>

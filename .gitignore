@@ -9,3 +9,4 @@ DerivedData/
 *.p8
 *.mobileprovision
 .DS_Store
+scripts/reference/.venv/

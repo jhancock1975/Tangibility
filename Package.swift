@@ -10,14 +10,19 @@ let package = Package(
         .library(name: "TangibilityModel", targets: ["TangibilityModel"]),
         .library(name: "TangibilityEngine", targets: ["TangibilityEngine"]),
         .library(name: "TangibilityScene", targets: ["TangibilityScene"]),
+        .library(name: "TangibilityStudio", targets: ["TangibilityStudio"]),
     ],
     targets: [
         .target(name: "TangibilityModel"),
         .target(name: "TangibilityEngine", dependencies: ["TangibilityModel"],
                 swiftSettings: [.unsafeFlags(["-Xcc", "-msimd128"], .when(platforms: [.wasi]))]),
         .target(name: "TangibilityScene", dependencies: ["TangibilityModel"]),
+        .target(name: "TangibilityStudio",
+                dependencies: ["TangibilityModel", "TangibilityEngine", "TangibilityScene"]),
         .executableTarget(name: "TangibilityWeb",
-                          dependencies: ["TangibilityModel", "TangibilityEngine", "TangibilityScene"]),
+                          dependencies: ["TangibilityModel", "TangibilityStudio"],
+                          linkerSettings: [.unsafeFlags(["-Xclang-linker", "-mexec-model=reactor"],
+                                                        .when(platforms: [.wasi]))]),
         .executableTarget(name: "SceneDump", dependencies: ["TangibilityModel", "TangibilityScene"]),
         .executableTarget(name: "TangibilityBench",
                           dependencies: ["TangibilityModel", "TangibilityEngine"]),
@@ -25,6 +30,7 @@ let package = Package(
         .testTarget(name: "TangibilityEngineTests",
                     dependencies: ["TangibilityModel", "TangibilityEngine"],
                     exclude: ["Fixtures"]),
+        .testTarget(name: "TangibilityStudioTests", dependencies: ["TangibilityModel", "TangibilityStudio"]),
         .testTarget(name: "TangibilityScenesTests", dependencies: ["TangibilityModel", "TangibilityScene"]),
     ]
 )

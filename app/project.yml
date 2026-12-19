@@ -11,6 +11,18 @@ settings:
     MARKETING_VERSION: "0.1"
     CURRENT_PROJECT_VERSION: "1"
     IPHONEOS_DEPLOYMENT_TARGET: "26.0"
+  configs:
+    Fast:
+      # Day-to-day config: optimised (the training engine is unusably slow at -Onone, and packages
+      # take their optimisation from the config kind) but with DEBUG helpers and testability on.
+      SWIFT_ACTIVE_COMPILATION_CONDITIONS: DEBUG
+      ENABLE_TESTABILITY: YES
+      SWIFT_COMPILATION_MODE: wholemodule
+      DEBUG_INFORMATION_FORMAT: dwarf-with-dsym
+configs:
+  Debug: debug
+  Fast: release
+  Release: release
 packages:
   Tangibility:
     path: ..
@@ -20,11 +32,17 @@ targets:
     platform: iOS
     sources:
       - path: Tangibility
+      - path: ../data/tinyshakespeare.txt
+        buildPhase: resources
     dependencies:
       - package: Tangibility
         product: TangibilityModel
       - package: Tangibility
         product: TangibilityScene
+      - package: Tangibility
+        product: TangibilityEngine
+      - package: Tangibility
+        product: TangibilityStudio
     settings:
       base:
         PRODUCT_NAME: Tangibility
@@ -45,6 +63,10 @@ targets:
     sources: [TangibilityTests]
     dependencies:
       - target: Tangibility
+      - package: Tangibility
+        product: TangibilityEngine
+      - package: Tangibility
+        product: TangibilityStudio
     settings:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: John-Hancock.tangibilityTests
@@ -64,10 +86,13 @@ targets:
         TEST_TARGET_NAME: Tangibility
 schemes:
   Tangibility:
+    run:
+      config: Fast
     build:
       targets:
         Tangibility: all
         TangibilityTests: [test]
         TangibilityUITests: [test]
     test:
+      config: Fast
       targets: [TangibilityTests, TangibilityUITests]

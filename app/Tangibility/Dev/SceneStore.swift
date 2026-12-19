@@ -1,3 +1,4 @@
+#if DEBUG
 import SwiftUI
 import Observation
 import TangibilityModel
@@ -85,3 +86,5 @@ final class SceneStore {
 
     func fly(to v: Viewpoint) { focusedViewpoint = v.name; renderer.flyTo(v) }
 }
+
+#endif

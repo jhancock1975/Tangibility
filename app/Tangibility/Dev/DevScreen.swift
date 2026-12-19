@@ -1,3 +1,4 @@
+#if DEBUG
 import SwiftUI
 import TangibilityModel
 
@@ -70,3 +71,5 @@ struct DevScreen: View {
         }
     }
 }
+
+#endif

@@ -254,6 +254,33 @@ Likely later: export a design as runnable PyTorch `model.py` (the spec maps
   native engine's for the same seed.
 - `scripts/test.sh` runs all of it and must be green before commit.
 
+## Decisions made after review (my calls, open to correction)
+
+- **Step zero is a spike** that proves Swift → Wasm works for the engine and
+  measures training speed in Chrome vs iPhone. Shared code stays within the
+  Swift standard library: no Accelerate, no threads, and no Foundation
+  beyond what the Wasm SDK ships. Platform-specific kernels and concurrency
+  sit behind protocols. A small C kernel layer is an allowed fallback. If the
+  spike shows Swift → Wasm can't work, stop and bring it back to the user
+  rather than switching approach silently.
+- **Per-platform default model size.** Chrome starts with a smaller default
+  (about 2 blocks, n_embd 64, roughly 100k params) if the spike shows Wasm
+  is far slower than iPhone. Multi-threaded Wasm (which needs
+  SharedArrayBuffer and COOP/COEP headers on a static host) comes after
+  the first release.
+- **iPhone rendering scale.** Large activation sets use RealityKit
+  `LowLevelMesh` / instancing. Shared layout emits a level-of-detail hint,
+  and the iPhone may downsample activation points. Same layout, lower
+  density is acceptable. Falling back to approach A needs the user's OK.
+- **Training data.** Bundle Tiny Shakespeare. The user can also paste their
+  own text. Vocab is rebuilt from it.
+- **Persistence.** Designs (spec JSON) are saved locally: files in the app,
+  IndexedDB in Chrome. Checkpoints are not saved in the first release.
+- **Signing.** Same Apple team as Flash Chars, bundle prefix
+  `John-Hancock`, bundle id `John-Hancock.tangibility`. Simulator for
+  automated tests; a device run for speed checks before release.
+- **Domain.** TBD. The site is built but deployed only once a domain is chosen.
+
 ## Left to the builder
 
 - Autograd internals, memory reuse, kernel details.

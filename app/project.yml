@@ -34,6 +34,9 @@ targets:
       - path: Tangibility
       - path: ../data/tinyshakespeare.txt
         buildPhase: resources
+      - path: ../content
+        type: folder
+        buildPhase: resources
     dependencies:
       - package: Tangibility
         product: TangibilityModel

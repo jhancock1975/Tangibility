@@ -23,6 +23,7 @@ final class SceneRenderer {
     private(set) var graph: SceneGraph?
 
     var onTap: ((SceneHit) -> Void)?
+    var onTouch: (() -> Void)?
     var onDoubleTap: ((SceneHit) -> Void)?
     var onFrameStats: ((Double) -> Void)?   // smoothed fps, reported twice a second
 

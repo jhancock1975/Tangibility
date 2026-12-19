@@ -322,3 +322,20 @@ Likely later: export a design as runnable PyTorch `model.py` (the spec maps
 - Shared interfaces live in `Sources/TangibilityModel`: `Spec.swift`,
   `Template.swift`, `TransformerTemplate.swift`, `Frame.swift`,
   `Primitives.swift`.
+
+## Decisions, 2026-12-19 (easy mode, manual, demos)
+
+Asked for: an easy mode that pops up tooltips for everything and links to a user manual, and a
+narrated demo for each view.
+
+- One copy of the words: `content/guide.json` (tips and demo scripts) and `content/manual/*.md`
+  (the manual), read by both apps. Contract in `content/README.md`.
+- Easy mode is a toggle, on for the first launch. Chrome shows tips on hover and focus; iPhone has
+  no hover, so easy mode adds small info badges and a long-press shows the tip. Every tip with a
+  manual link has a "Learn more" link that opens the manual at that section.
+- The manual opens inside the app (web: an in-page reader at `#manual/<page>/<anchor>`; iPhone: a
+  sheet). No network.
+- Demos: `tour`, `architecture`, `training`, `inference`. Narration uses on-device speech (Web Speech
+  API, AVSpeechSynthesizer), always captioned, with pause, next and stop, and a mute switch.
+  Demo actions go through the same Studio calls a person uses, so the demo's training is real.
+  A demo that edits the architecture saves the spec first and restores it on stop.

@@ -34,13 +34,26 @@ final class AppModel {
     var streamed: [String] = []          // characters generated so far
     var streamedPrompt = ""
 
+    // help
+    let guide = Guide.bundled()
+    let manualPages = Manual.load()
+    var easyMode: Bool { didSet { UserDefaults.standard.set(easyMode, forKey: Self.easyKey) } }
+    var activeTipOwner: UUID?          // the control whose popover is open
+    var sceneTip: String?              // tip id shown as a card after tapping a scene object
+    var highlightTip: String?          // tip id a demo is pointing at
+    var showManual = false
+    var manualRoute: ManualRoute?
+    @ObservationIgnored lazy var demo = DemoPlayer(model: self)
+    static let easyKey = "easyMode"
+
     private var trainTask: Task<Void, Never>?
     private var lastSavedSpec: ModelSpec?
 
     init(kernels: any Kernels = AccelerateKernels()) {
         self.kernels = kernels
         let args = ProcessInfo.processInfo.arguments
-        if args.contains("--reset") { Persistence.reset() }
+        if args.contains("--reset") { Persistence.reset(); UserDefaults.standard.removeObject(forKey: Self.easyKey) }
+        easyMode = UserDefaults.standard.object(forKey: Self.easyKey) as? Bool ?? true
         let saved = Persistence.loadSpec()
         let corpus = Persistence.loadCorpus()
         corpusText = corpus
@@ -48,6 +61,7 @@ final class AppModel {
         showTemplatePicker = saved == nil
         actor = StudioActor(corpus: corpus, kernels: kernels, spec: saved)
         renderer.onTap = { [weak self] h in self?.pick(h, fly: false) }
+        renderer.onTouch = { [weak self] in self?.demo.touched() }
         renderer.onDoubleTap = { [weak self] h in self?.pick(h, fly: true) }
         Task { await refresh(); await launchScript(args) }
     }
@@ -99,34 +113,58 @@ final class AppModel {
 
     // MARK: intents
 
-    func chooseTemplate(_ id: String) {
+    func chooseTemplate(_ id: String) { Task { await chooseTemplateAsync(id) } }
+    func chooseTemplateAsync(_ id: String) async {
         pause()
-        Task {
-            publish(await actor.loadTemplate(id))
-            showTemplatePicker = false
-            if let vp = snap?.graph?.viewpoints.first { renderer.flyTo(vp) }
-        }
+        publish(await actor.loadTemplate(id))
+        showTemplatePicker = false
+        if let vp = snap?.graph?.viewpoints.first { renderer.flyTo(vp) }
     }
 
-    func edit(_ e: SpecEdit) {
+    func edit(_ e: SpecEdit) { Task { await editAsync(e) } }
+    func editAsync(_ e: SpecEdit) async {
         pause()
-        Task { publish(await actor.apply(e)) }
+        publish(await actor.apply(e))
     }
 
-    func setMode(_ m: AppMode) {
+    func setMode(_ m: AppMode) { Task { await setModeAsync(m) } }
+    func setModeAsync(_ m: AppMode) async {
         if m == .architecture { pause() }
         renderer.loopPulses = m != .inference
         if m == .inference { tab = .generate }
-        Task { publish(await actor.setMode(m)) }
+        publish(await actor.setMode(m))
     }
 
-    func select(_ id: String?) { Task { publish(await actor.select(id)) } }
+    func select(_ id: String?) { Task { await selectAsync(id) } }
+    func selectAsync(_ id: String?) async {
+        publish(await actor.select(id))
+        if id != nil { tab = .inspect }
+    }
+
+    /// Restores a spec saved before a demo edited the architecture.
+    func restoreSpec(_ s: ModelSpec) async {
+        pause()
+        publish(await actor.setSpec(s))
+    }
+
+    // MARK: help
+
+    func showTip(owner: UUID?) { activeTipOwner = owner }
+
+    func openManual(link: String?) {
+        activeTipOwner = nil; sceneTip = nil
+        manualRoute = link.flatMap { Manual.route(for: $0, from: nil, pages: manualPages) }
+        Task { try? await Task.sleep(for: .milliseconds(250)); showManual = true }
+    }
     func toggle(_ id: String) { Task { publish(await actor.toggle(id)) } }
 
     func pick(_ h: SceneHit, fly: Bool) {
         Task {
             publish(await actor.pick(component: h.componentID, drill: h.drillTarget))
             if h.componentID != nil { tab = .inspect }
+            if easyMode, let c = h.componentID, let kind = spec?.root.find(c)?.kind, guide.tips["kind." + kind] != nil {
+                sceneTip = "kind." + kind
+            } else { sceneTip = nil }
             if fly, let c = h.drillTarget ?? h.componentID { renderer.flyTo(componentID: c) }
         }
     }

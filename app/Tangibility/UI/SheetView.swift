@@ -13,6 +13,7 @@ struct SheetView: View {
             .pickerStyle(.segmented)
             .padding(.horizontal).padding(.top, 14)
             .accessibilityIdentifier("sheetTabs")
+            .tip(model.tab.tipID)
             Group {
                 switch model.tab {
                 case .model: OutlineView(model: model)
@@ -42,7 +43,7 @@ struct OutlineView: View {
                 }
             }
             HStack {
-                Text("Blocks").font(.subheadline.weight(.semibold))
+                Text("Blocks").font(.subheadline.weight(.semibold)).tip("control.blocks", compact: true)
                 Spacer()
                 Stepper(value: Binding(get: { blockCount }, set: { model.edit(.setRepeat(kind: "block", count: $0)) }),
                         in: 1...TransformerTemplate.maxBlocks) {
@@ -92,6 +93,7 @@ struct OutlineRowView: View {
             Button { model.flyTo(row.id) } label: { Image(systemName: "scope") }
                 .buttonStyle(.plain).foregroundStyle(.secondary).accessibilityLabel("Fly to")
         }
+        .tip("kind." + row.kind, compact: true)
         .contentShape(Rectangle())
         .onTapGesture { model.select(row.id) }
         .listRowBackground(row.selected ? Theme.gold.opacity(0.22) : Color.clear)
@@ -121,6 +123,7 @@ struct InspectorView: View {
                 VStack(alignment: .leading, spacing: 14) {
                     VStack(alignment: .leading, spacing: 4) {
                         Text(i.name).font(.title3.weight(.semibold)).accessibilityIdentifier("inspectorTitle")
+                            .tip("kind." + i.kind, compact: true)
                         Text(i.explanation).font(.subheadline).foregroundStyle(.secondary)
                     }
                     ForEach(i.issues, id: \.self) { Label($0, systemImage: "exclamationmark.triangle.fill").font(.footnote).foregroundStyle(.orange) }
@@ -206,6 +209,7 @@ struct ParamControl: View {
             }
             Text(field.def.help).font(.caption).foregroundStyle(.secondary)
         }
+        .tip("param." + field.def.key, compact: true)
     }
 }
 
@@ -224,7 +228,7 @@ struct RunsView: View {
             } else {
                 VStack(alignment: .leading, spacing: 12) {
                     Text("\(runs.count) \(runs.count == 1 ? "run" : "runs")").font(.headline).accessibilityIdentifier("runCount")
-                    LossChart(runs: runs).frame(height: 190)
+                    LossChart(runs: runs).frame(height: 190).tip("panel.loss", compact: true)
                     ForEach(Array(runs.enumerated()), id: \.element.id) { i, r in
                         RunCard(model: model, run: r, color: Theme.runColor(i))
                     }
@@ -298,18 +302,19 @@ struct GenerateView: View {
             VStack(alignment: .leading, spacing: 12) {
                 TextField("Prompt", text: $model.prompt, axis: .vertical)
                     .lineLimit(1...3).textFieldStyle(.roundedBorder)
-                    .accessibilityIdentifier("promptField")
+                    .accessibilityIdentifier("promptField").tip("generate.prompt", compact: true)
                 HStack {
                     Text("Temperature"); Slider(value: $model.temperature, in: 0.1...1.5)
                     Text(String(format: "%.1f", model.temperature)).monospacedDigit()
                 }
+                .tip("generate.temperature", compact: true)
                 HStack {
                     if model.isGenerating {
                         Button { model.stopGenerating() } label: { Label("Stop", systemImage: "stop.fill") }
                             .accessibilityIdentifier("stopButton")
                     } else {
                         Button { model.generate() } label: { Label("Generate", systemImage: "sparkles") }
-                            .accessibilityIdentifier("generateButton")
+                            .accessibilityIdentifier("generateButton").tip("generate.go", compact: true)
                             .disabled(model.status?.step == 0 && !model.isTraining && false)
                     }
                     Spacer()
@@ -354,8 +359,15 @@ struct SettingsSheet: View {
                     Button("Choose a template…") { dismiss(); model.showTemplatePicker = true }
                     if let spec = model.spec {
                         ShareLink(item: SpecFile(spec: spec), preview: SharePreview("Model spec")) { Label("Export spec", systemImage: "square.and.arrow.up") }
+                            .tip("control.export", compact: true)
                     }
                     Button { importing = true } label: { Label("Import spec", systemImage: "square.and.arrow.down") }
+                        .tip("control.import", compact: true)
+                }
+                Section("Help") {
+                    Toggle("Easy mode", isOn: $model.easyMode).accessibilityIdentifier("easyModeToggle")
+                        .tip("control.easyMode", compact: true)
+                    Button { dismiss(); model.openManual(link: nil) } label: { Label("User manual", systemImage: "book") }
                 }
                 Section("Training text") {
                     Text(model.usingCustomCorpus ? "Your own text (\(model.corpusText.count) characters)" : "Tiny Shakespeare (\(model.corpusText.count) characters)")
@@ -376,6 +388,17 @@ struct SettingsSheet: View {
             }
         }
         .onAppear { draft = model.usingCustomCorpus ? model.corpusText : "" }
+    }
+}
+
+extension SheetTab {
+    var tipID: String {
+        switch self {
+        case .model: "panel.model"
+        case .inspect: "panel.inspector"
+        case .runs: "panel.runs"
+        case .generate: "panel.generate"
+        }
     }
 }
 

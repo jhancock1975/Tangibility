@@ -7,6 +7,7 @@
 	objects = {
 
 /* Begin PBXBuildFile section */
+		012BDA45AF11FFEB8005D551 /* Guide.swift in Sources */ = {isa = PBXBuildFile; fileRef = DDA2A5B2E5A261E5F955A4AE /* Guide.swift */; };
 		173C22E7936EAA4DA719560B /* StudioActor.swift in Sources */ = {isa = PBXBuildFile; fileRef = EE5B57B19AFA0292FBDD5BF8 /* StudioActor.swift */; };
 		27E35CEB76BE73FC04A0AC15 /* TangibilityEngine in Frameworks */ = {isa = PBXBuildFile; productRef = 3C958EFDE46F90472AA7FE17 /* TangibilityEngine */; };
 		284449C318DFE4528AA93200 /* tinyshakespeare.txt in Resources */ = {isa = PBXBuildFile; fileRef = 2EC424882F23E59A9E70B382 /* tinyshakespeare.txt */; };
@@ -19,25 +20,32 @@
 		4CF3555FC77848788297BA65 /* TangibilityStudio in Frameworks */ = {isa = PBXBuildFile; productRef = 92A5F62153284C9B75E486FE /* TangibilityStudio */; };
 		55C374EA9C49252AE0AC7DAD /* AccelerateKernels.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9C1D59C757936095283CB75F /* AccelerateKernels.swift */; };
 		56A674F39A318E4102AE22CC /* SheetView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 57DB6F1E78DB1DA174C5377A /* SheetView.swift */; };
+		5F23F96D1014207AC49D51AE /* GuideTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = C29179D1845D01B5DC8CAFEF /* GuideTests.swift */; };
 		6386A7AA159F2CC8478D91C4 /* Textures.swift in Sources */ = {isa = PBXBuildFile; fileRef = 84868632FBC0A2C75AC8B8FB /* Textures.swift */; };
 		6A7F60800AB77A2AE7739D40 /* SceneContainer.swift in Sources */ = {isa = PBXBuildFile; fileRef = 01E20B88FB778E57D1A96A50 /* SceneContainer.swift */; };
 		6F3522957D640FF6FAE0A6F8 /* Materials.swift in Sources */ = {isa = PBXBuildFile; fileRef = D6DFC46B4A355E17FA9E6F55 /* Materials.swift */; };
+		72E255838F5FADAD5DB83AE4 /* Manual.swift in Sources */ = {isa = PBXBuildFile; fileRef = 6BAAF3D1019C05CFB2B457A1 /* Manual.swift */; };
 		755268FFC222330672E9136A /* Theme.swift in Sources */ = {isa = PBXBuildFile; fileRef = 18DD7A1A5D77E535FE4D7B19 /* Theme.swift */; };
 		79D49C7D76619D8DB0499E88 /* Color.swift in Sources */ = {isa = PBXBuildFile; fileRef = DCC732528B6347664C6FF4C6 /* Color.swift */; };
 		7E89A257D1BAB6F47AB7517E /* DevScreen.swift in Sources */ = {isa = PBXBuildFile; fileRef = 128190B8D1D67CA598DD989F /* DevScreen.swift */; };
 		83D3AA1693FF27C411E63E06 /* TangibilityScene in Frameworks */ = {isa = PBXBuildFile; productRef = CAEEED7951103FD31FF0BA3D /* TangibilityScene */; };
+		8948691FF54CDC05F8DB01C5 /* ManualView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 23A8EC1AF6E9026B59A3A48A /* ManualView.swift */; };
 		93B9C3EE5B3C2C11C0BB9B8C /* PostFX.metal in Sources */ = {isa = PBXBuildFile; fileRef = E5914A7DDDF8A95FA4E6557F /* PostFX.metal */; };
 		A7CFD057B808A3793C948CB5 /* SceneRenderer.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0AC34FB1072F6578071795AA /* SceneRenderer.swift */; };
 		B088EC46FD5C78514A9A7673 /* RootView.swift in Sources */ = {isa = PBXBuildFile; fileRef = AE7A35E1C662FCC0290402BA /* RootView.swift */; };
+		B82397E3BD61C1AB4173C54D /* Tips.swift in Sources */ = {isa = PBXBuildFile; fileRef = BDEB59CE26FA63E6ECF19C12 /* Tips.swift */; };
 		C090C9574FCD838F0068DA72 /* AppModelTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = DB17F1513F89F1D2C40AF774 /* AppModelTests.swift */; };
+		C7098DFF4175DAF6AF99EAB0 /* ScreenshotTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 58B647C57D884DE0B836683C /* ScreenshotTests.swift */; };
 		C7F368DA33A218CD5BA30EEF /* PulsePath.swift in Sources */ = {isa = PBXBuildFile; fileRef = ECDE4A1566F8DED34322C199 /* PulsePath.swift */; };
 		CC532AF0D93381E085692E05 /* TangibilityStudio in Frameworks */ = {isa = PBXBuildFile; productRef = D3705742DD1B932DB30CF385 /* TangibilityStudio */; };
+		D2633FFADB9C70B1992E86A4 /* DemoPlayer.swift in Sources */ = {isa = PBXBuildFile; fileRef = F555CD3C3BBEAA95E9471014 /* DemoPlayer.swift */; };
 		D40C15911FAA1233AFDD6EB4 /* TangibilityEngine in Frameworks */ = {isa = PBXBuildFile; productRef = 40368F4C99676479C8F5CF14 /* TangibilityEngine */; };
 		DDA7455B9029BD95182C6AB5 /* SkyEnvironment.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7FB69D92838B750756029507 /* SkyEnvironment.swift */; };
 		DE0E6B0CA54070D1B02C2D50 /* RendererTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 6B456F20241E1CE168E7D175 /* RendererTests.swift */; };
 		DF49F6A6678926C9BAA761F0 /* Persistence.swift in Sources */ = {isa = PBXBuildFile; fileRef = 933BB43D002679554887F73E /* Persistence.swift */; };
 		E19DD1EEAFF6FF0A5D5F87B5 /* TangibilityUITests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 2CA27C92FFB0C3018BA5C8E2 /* TangibilityUITests.swift */; };
 		E30F2E01ACDFC657406938D5 /* AppModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = CFE517A82260A44CF3DDEF88 /* AppModel.swift */; };
+		F7289DD7DBCAE7558D916419 /* content in Resources */ = {isa = PBXBuildFile; fileRef = 8CE84A929E5594728B5CB972 /* content */; };
 		F8F9B3C5D69C7A7C62761E53 /* FlyCamera.swift in Sources */ = {isa = PBXBuildFile; fileRef = 82763C8C0C001DE9FB892F61 /* FlyCamera.swift */; };
 /* End PBXBuildFile section */
 
@@ -64,15 +72,19 @@
 		0AC34FB1072F6578071795AA /* SceneRenderer.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SceneRenderer.swift; sourceTree = "<group>"; };
 		128190B8D1D67CA598DD989F /* DevScreen.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DevScreen.swift; sourceTree = "<group>"; };
 		18DD7A1A5D77E535FE4D7B19 /* Theme.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Theme.swift; sourceTree = "<group>"; };
+		23A8EC1AF6E9026B59A3A48A /* ManualView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ManualView.swift; sourceTree = "<group>"; };
 		2CA27C92FFB0C3018BA5C8E2 /* TangibilityUITests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TangibilityUITests.swift; sourceTree = "<group>"; };
 		2EC424882F23E59A9E70B382 /* tinyshakespeare.txt */ = {isa = PBXFileReference; lastKnownFileType = text; path = tinyshakespeare.txt; sourceTree = "<group>"; };
 		3858F77835E5AEEF2F3A9661 /* Tangibility */ = {isa = PBXFileReference; lastKnownFileType = folder; name = Tangibility; path = ..; sourceTree = SOURCE_ROOT; };
 		564EC86B222DE827D7A34FA8 /* MeshBuilders.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MeshBuilders.swift; sourceTree = "<group>"; };
 		57DB6F1E78DB1DA174C5377A /* SheetView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SheetView.swift; sourceTree = "<group>"; };
+		58B647C57D884DE0B836683C /* ScreenshotTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ScreenshotTests.swift; sourceTree = "<group>"; };
 		6B456F20241E1CE168E7D175 /* RendererTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RendererTests.swift; sourceTree = "<group>"; };
+		6BAAF3D1019C05CFB2B457A1 /* Manual.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Manual.swift; sourceTree = "<group>"; };
 		7FB69D92838B750756029507 /* SkyEnvironment.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SkyEnvironment.swift; sourceTree = "<group>"; };
 		82763C8C0C001DE9FB892F61 /* FlyCamera.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FlyCamera.swift; sourceTree = "<group>"; };
 		84868632FBC0A2C75AC8B8FB /* Textures.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Textures.swift; sourceTree = "<group>"; };
+		8CE84A929E5594728B5CB972 /* content */ = {isa = PBXFileReference; lastKnownFileType = folder; name = content; path = ../content; sourceTree = SOURCE_ROOT; };
 		933BB43D002679554887F73E /* Persistence.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Persistence.swift; sourceTree = "<group>"; };
 		9979CDFD497E4558BA0CCF99 /* KernelTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = KernelTests.swift; sourceTree = "<group>"; };
 		9A77653B60FA89242ED03D37 /* TangibilityApp.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TangibilityApp.swift; sourceTree = "<group>"; };
@@ -81,14 +93,18 @@
 		AE7A35E1C662FCC0290402BA /* RootView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RootView.swift; sourceTree = "<group>"; };
 		B436D9BBF65C6F5FD912F86C /* TangibilityTests.xctest */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = wrapper.cfbundle; path = TangibilityTests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
 		BCE836501B7C11AA425EE254 /* TangibilityUITests.xctest */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = wrapper.cfbundle; path = TangibilityUITests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
+		BDEB59CE26FA63E6ECF19C12 /* Tips.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Tips.swift; sourceTree = "<group>"; };
+		C29179D1845D01B5DC8CAFEF /* GuideTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = GuideTests.swift; sourceTree = "<group>"; };
 		CFE517A82260A44CF3DDEF88 /* AppModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppModel.swift; sourceTree = "<group>"; };
 		D6DFC46B4A355E17FA9E6F55 /* Materials.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Materials.swift; sourceTree = "<group>"; };
 		DB17F1513F89F1D2C40AF774 /* AppModelTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppModelTests.swift; sourceTree = "<group>"; };
 		DCC732528B6347664C6FF4C6 /* Color.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Color.swift; sourceTree = "<group>"; };
+		DDA2A5B2E5A261E5F955A4AE /* Guide.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Guide.swift; sourceTree = "<group>"; };
 		E5914A7DDDF8A95FA4E6557F /* PostFX.metal */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.metal; path = PostFX.metal; sourceTree = "<group>"; };
 		EBA05B5628BEDF3811B31AD1 /* PostFX.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PostFX.swift; sourceTree = "<group>"; };
 		ECDE4A1566F8DED34322C199 /* PulsePath.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PulsePath.swift; sourceTree = "<group>"; };
 		EE5B57B19AFA0292FBDD5BF8 /* StudioActor.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = StudioActor.swift; sourceTree = "<group>"; };
+		F555CD3C3BBEAA95E9471014 /* DemoPlayer.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DemoPlayer.swift; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
 /* Begin PBXFrameworksBuildPhase section */
@@ -121,6 +137,7 @@
 				9A77653B60FA89242ED03D37 /* TangibilityApp.swift */,
 				3FD302AA89BB4442D1DF7695 /* Dev */,
 				AB9292DB9BFA0B46DBAFBDEF /* Engine */,
+				3E7145933490DAFAEA832F06 /* Guide */,
 				805EF418C05C0E287E934696 /* Renderer */,
 				E53AE5E38B6A7AC0AAC19874 /* UI */,
 			);
@@ -130,9 +147,22 @@
 		353F5DDD330D79E8BE2DF933 /* TangibilityUITests */ = {
 			isa = PBXGroup;
 			children = (
+				58B647C57D884DE0B836683C /* ScreenshotTests.swift */,
 				2CA27C92FFB0C3018BA5C8E2 /* TangibilityUITests.swift */,
 			);
 			path = TangibilityUITests;
+			sourceTree = "<group>";
+		};
+		3E7145933490DAFAEA832F06 /* Guide */ = {
+			isa = PBXGroup;
+			children = (
+				F555CD3C3BBEAA95E9471014 /* DemoPlayer.swift */,
+				DDA2A5B2E5A261E5F955A4AE /* Guide.swift */,
+				6BAAF3D1019C05CFB2B457A1 /* Manual.swift */,
+				23A8EC1AF6E9026B59A3A48A /* ManualView.swift */,
+				BDEB59CE26FA63E6ECF19C12 /* Tips.swift */,
+			);
+			path = Guide;
 			sourceTree = "<group>";
 		};
 		3FD302AA89BB4442D1DF7695 /* Dev */ = {
@@ -147,6 +177,7 @@
 		5F8E8EF9FDD536047D2BAEB2 /* Tangibility */ = {
 			isa = PBXGroup;
 			children = (
+				8CE84A929E5594728B5CB972 /* content */,
 				EFB1D596FE031AAA4D88386B /* data */,
 			);
 			name = Tangibility;
@@ -157,6 +188,7 @@
 			isa = PBXGroup;
 			children = (
 				DB17F1513F89F1D2C40AF774 /* AppModelTests.swift */,
+				C29179D1845D01B5DC8CAFEF /* GuideTests.swift */,
 				9979CDFD497E4558BA0CCF99 /* KernelTests.swift */,
 				6B456F20241E1CE168E7D175 /* RendererTests.swift */,
 			);
@@ -356,6 +388,7 @@
 			isa = PBXResourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
+				F7289DD7DBCAE7558D916419 /* content in Resources */,
 				284449C318DFE4528AA93200 /* tinyshakespeare.txt in Resources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
@@ -370,8 +403,12 @@
 				55C374EA9C49252AE0AC7DAD /* AccelerateKernels.swift in Sources */,
 				E30F2E01ACDFC657406938D5 /* AppModel.swift in Sources */,
 				79D49C7D76619D8DB0499E88 /* Color.swift in Sources */,
+				D2633FFADB9C70B1992E86A4 /* DemoPlayer.swift in Sources */,
 				7E89A257D1BAB6F47AB7517E /* DevScreen.swift in Sources */,
 				F8F9B3C5D69C7A7C62761E53 /* FlyCamera.swift in Sources */,
+				012BDA45AF11FFEB8005D551 /* Guide.swift in Sources */,
+				72E255838F5FADAD5DB83AE4 /* Manual.swift in Sources */,
+				8948691FF54CDC05F8DB01C5 /* ManualView.swift in Sources */,
 				6F3522957D640FF6FAE0A6F8 /* Materials.swift in Sources */,
 				2FADA9D4099908A3D7330D3A /* MeshBuilders.swift in Sources */,
 				DF49F6A6678926C9BAA761F0 /* Persistence.swift in Sources */,
@@ -388,6 +425,7 @@
 				4B6FE7C63CF04F7ED6D7C6D7 /* TangibilityApp.swift in Sources */,
 				6386A7AA159F2CC8478D91C4 /* Textures.swift in Sources */,
 				755268FFC222330672E9136A /* Theme.swift in Sources */,
+				B82397E3BD61C1AB4173C54D /* Tips.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -396,6 +434,7 @@
 			buildActionMask = 2147483647;
 			files = (
 				C090C9574FCD838F0068DA72 /* AppModelTests.swift in Sources */,
+				5F23F96D1014207AC49D51AE /* GuideTests.swift in Sources */,
 				3245637144C5A7A0F5B44D1C /* KernelTests.swift in Sources */,
 				DE0E6B0CA54070D1B02C2D50 /* RendererTests.swift in Sources */,
 			);
@@ -405,6 +444,7 @@
 			isa = PBXSourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
+				C7098DFF4175DAF6AF99EAB0 /* ScreenshotTests.swift in Sources */,
 				E19DD1EEAFF6FF0A5D5F87B5 /* TangibilityUITests.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;

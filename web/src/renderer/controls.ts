@@ -61,6 +61,7 @@ export class FlyControls {
     on(document, 'pointerlockchange', () => { this.keys.clear(); });
   }
 
+  get flying() { return this.tween !== null; }
   get locked() { return document.pointerLockElement === this.el; }
   lock() { this.el.requestPointerLock?.(); }
 

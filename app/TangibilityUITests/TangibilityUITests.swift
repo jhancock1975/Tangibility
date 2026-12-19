@@ -86,4 +86,44 @@ final class TangibilityUITests: XCTestCase {
         XCTAssertTrue(title.waitForExistence(timeout: 10))
         XCTAssertEqual(title.label, "MLP")
     }
+
+    @MainActor func testEasyModeTipLearnMoreOpensManual() {
+        let app = launch(["--detent=medium", "--template"])
+        let easy = app.buttons["easyModeButton"]
+        XCTAssertTrue(easy.waitForExistence(timeout: 30))
+        // On for the first launch; switch it off and on again.
+        XCTAssertEqual(easy.value as? String, "on")
+        easy.tap(); XCTAssertEqual(easy.value as? String, "off")
+        XCTAssertFalse(app.buttons["tip-control.train"].exists)
+        easy.tap(); XCTAssertEqual(easy.value as? String, "on")
+        let badge = app.buttons["tip-control.train"]
+        XCTAssertTrue(badge.waitForExistence(timeout: 10))
+        badge.tap()
+        XCTAssertTrue(app.staticTexts["tipTitle"].waitForExistence(timeout: 10))
+        let more = app.buttons["tipLearnMore"]
+        XCTAssertTrue(more.waitForExistence(timeout: 5))
+        more.tap()
+        let heading = app.staticTexts.matching(NSPredicate(format: "identifier BEGINSWITH 'heading-'")).firstMatch
+        XCTAssertTrue(heading.waitForExistence(timeout: 15), app.debugDescription)
+    }
+
+    @MainActor func testTrainingDemoShowsCaptionAndStepsRise() {
+        let app = launch(["--template", "--mute-demo"])
+        let demo = app.buttons["demoButton"]
+        XCTAssertTrue(demo.waitForExistence(timeout: 30))
+        demo.tap()
+        app.buttons["demo-training"].tap()
+        let caption = app.staticTexts["demoCaption"]
+        XCTAssertTrue(caption.waitForExistence(timeout: 15))
+        XCTAssertFalse(caption.label.isEmpty)
+        wait(app, app.staticTexts["stepLabel"], "label.intValue > 0", timeout: 120)
+        app.buttons["demoStop"].tap()
+        XCTAssertTrue(waitGone(caption))
+        XCTAssertTrue(app.buttons["trainButton"].waitForExistence(timeout: 10), "training should have stopped")
+    }
+
+    @MainActor func waitGone(_ e: XCUIElement) -> Bool {
+        let x = expectation(for: NSPredicate(format: "exists == false"), evaluatedWith: e)
+        return XCTWaiter().wait(for: [x], timeout: 10) == .completed
+    }
 }

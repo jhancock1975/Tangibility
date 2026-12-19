@@ -1,0 +1,588 @@
+{
+  "version": 1,
+  "tips": {
+    "mode.architecture": {
+      "title": "Architecture view",
+      "body": "Edit the model here: change its settings, add or remove blocks, and compare runs. Edits that change the model start a new run the next time you train.",
+      "manual": "architecture#editing-the-architecture"
+    },
+    "mode.training": {
+      "title": "Training view",
+      "body": "Watch the model learn Tiny Shakespeare. The scene updates from the real forward and backward pass, so the glow and the loss are the actual numbers.",
+      "manual": "training#training"
+    },
+    "mode.inference": {
+      "title": "Inference view",
+      "body": "Type a prompt and watch the model write one character at a time. Each new character travels through every block as a light pulse.",
+      "manual": "inference#inference"
+    },
+    "control.train": {
+      "title": "Train",
+      "body": "Starts training the model on Tiny Shakespeare and keeps going until you pause. Every number you see comes from the real model learning.",
+      "manual": "training#starting-a-run"
+    },
+    "control.pause": {
+      "title": "Pause",
+      "body": "Stops training after the current step. The model keeps what it has learned, and Train continues from there.",
+      "manual": "training#step-pause-and-reset"
+    },
+    "control.step": {
+      "title": "Step",
+      "body": "Runs exactly one training step, then stops. Useful for watching the scene change a little at a time.",
+      "manual": "training#step-pause-and-reset"
+    },
+    "control.reset": {
+      "title": "Reset",
+      "body": "Throws away the current run, so the model goes back to random weights. Earlier runs stay on the Runs panel for comparison.",
+      "manual": "training#step-pause-and-reset"
+    },
+    "control.blocks": {
+      "title": "Number of blocks",
+      "body": "Sets how many transformer blocks are stacked, from 1 to 12. The new blocks copy the last one.",
+      "manual": "architecture#blocks"
+    },
+    "control.export": {
+      "title": "Export spec",
+      "body": "Saves the model description as a small JSON file. It holds the architecture only, not the learned weights.",
+      "manual": "architecture#saving-and-loading-a-spec"
+    },
+    "control.import": {
+      "title": "Import spec",
+      "body": "Loads a model description from a JSON file. If the file has errors, you get a message and nothing changes.",
+      "manual": "architecture#saving-and-loading-a-spec"
+    },
+    "control.easyMode": {
+      "title": "Easy mode",
+      "body": "Shows a short explanation for each control, number and object in the city. Turn it off when the tips get in the way.",
+      "manual": "easy-mode-and-demos#easy-mode"
+    },
+    "control.demo": {
+      "title": "Demos",
+      "body": "Plays a narrated walk-through of one view. It uses the real model, so the training and generating you see really happen.",
+      "manual": "easy-mode-and-demos#demos"
+    },
+    "control.manual": {
+      "title": "Manual",
+      "body": "Opens the user manual inside the app. It works offline.",
+      "manual": "index#tangibility-manual"
+    },
+    "panel.model": {
+      "title": "Model panel",
+      "body": "The outline of the model as a tree. Pick a part to inspect it, open a block to see inside, and use the block count to grow or shrink the stack.",
+      "manual": "architecture#the-outline-and-inspector"
+    },
+    "panel.inspector": {
+      "title": "Inspector",
+      "body": "Shows the selected part: what it does, its settings, and live numbers such as gradient size and dead units once a run exists.",
+      "manual": "architecture#the-outline-and-inspector"
+    },
+    "panel.loss": {
+      "title": "Loss chart",
+      "body": "Plots training loss and validation loss against step. Lower is better, and the line should fall as the model learns.",
+      "manual": "training#loss-and-validation-loss"
+    },
+    "panel.runs": {
+      "title": "Runs",
+      "body": "Lists every run with its size, loss and what changed from the first run. Change the model and train again to see which edit helped.",
+      "manual": "architecture#comparing-runs"
+    },
+    "panel.generate": {
+      "title": "Generate panel",
+      "body": "Holds the prompt, the temperature and the Generate button. The text the model writes appears here as it goes.",
+      "manual": "inference#prompt-and-temperature"
+    },
+    "stat.step": {
+      "title": "Step",
+      "body": "How many optimizer steps this run has taken. Each step learns from one batch of text.",
+      "manual": "training#starting-a-run"
+    },
+    "stat.loss": {
+      "title": "Loss",
+      "body": "How wrong the model is on the text it is training on. It starts near 4 for random guessing and falls as the model learns.",
+      "manual": "training#loss-and-validation-loss"
+    },
+    "stat.val": {
+      "title": "Validation loss",
+      "body": "The same measure on text the model has not trained on. If it stops falling while loss keeps falling, the model is memorizing.",
+      "manual": "training#loss-and-validation-loss"
+    },
+    "stat.tokensPerSecond": {
+      "title": "Tokens per second",
+      "body": "How fast training is running on this device, in characters processed per second.",
+      "manual": "training#starting-a-run"
+    },
+    "stat.params": {
+      "title": "Parameters",
+      "body": "The number of learned weights in the model. More blocks and a wider model mean more parameters and slower training.",
+      "manual": "glossary#parameter"
+    },
+    "viewpoint.overview": {
+      "title": "Overview",
+      "body": "Jumps the camera to a high view of the whole city, from the input plaza to the output tower.",
+      "manual": "flying#viewpoints"
+    },
+    "viewpoint.input": {
+      "title": "Input viewpoint",
+      "body": "Jumps to the plaza where the input characters arrive and the two embedding buildings stand.",
+      "manual": "flying#viewpoints"
+    },
+    "viewpoint.block": {
+      "title": "Block viewpoints",
+      "body": "Jumps to one block. There is one viewpoint per block, so adding blocks adds viewpoints.",
+      "manual": "flying#viewpoints"
+    },
+    "viewpoint.output": {
+      "title": "Output viewpoint",
+      "body": "Jumps to the final LayerNorm gate and the output tower, where the next-character guesses appear.",
+      "manual": "flying#viewpoints"
+    },
+    "kind.transformer": {
+      "title": "Transformer",
+      "body": "The whole model. Characters go in and a probability for every possible next character comes out.",
+      "manual": "components#transformer"
+    },
+    "kind.embedding": {
+      "title": "Token embedding",
+      "body": "Looks up a learned vector for each character. It is the building on the left of the input plaza.",
+      "manual": "components#token-embedding"
+    },
+    "kind.pos_embedding": {
+      "title": "Position embedding",
+      "body": "Adds a learned vector for each position in the text, so the model knows the order of characters. It is the building on the right.",
+      "manual": "components#position-embedding"
+    },
+    "kind.block": {
+      "title": "Block",
+      "body": "One transformer block: attention lets characters share information, then the MLP lets each one process it. Blocks are stacked along the canal.",
+      "manual": "components#block"
+    },
+    "kind.layernorm": {
+      "title": "LayerNorm",
+      "body": "Rescales each character's vector to a steady range so training stays stable. It is drawn as a gate over the canal, and it looks open glass when switched off.",
+      "manual": "components#layernorm"
+    },
+    "kind.attention": {
+      "title": "Self-attention",
+      "body": "Each character looks back at earlier characters and pulls in the ones that seem relevant. It cannot look ahead.",
+      "manual": "components#self-attention"
+    },
+    "kind.heads": {
+      "title": "Attention heads",
+      "body": "Each head is a separate attention pattern, shown as a crystal tower with a heatmap of who looks at whom.",
+      "manual": "components#attention-heads"
+    },
+    "kind.mlp": {
+      "title": "MLP",
+      "body": "A small two-layer network applied to each character on its own. It is the hall on the right side of a block.",
+      "manual": "components#mlp"
+    },
+    "kind.linear": {
+      "title": "Linear layer",
+      "body": "Multiplies a vector by a learned weight matrix. Most of the model's parameters live in these layers.",
+      "manual": "components#linear-layer"
+    },
+    "kind.activation": {
+      "title": "Activation",
+      "body": "The bend between the two MLP layers. Without it the whole MLP would collapse into one straight-line map.",
+      "manual": "components#activation-function"
+    },
+    "param.n_embd": {
+      "title": "Width",
+      "body": "The size of the vector that carries each character through the model. Wider models can hold more, and cost more to train. It must be a multiple of the head count.",
+      "manual": "architecture#width"
+    },
+    "param.block_size": {
+      "title": "Context length",
+      "body": "How many previous characters the model can look at when predicting the next one. Longer context costs more time.",
+      "manual": "architecture#context-length"
+    },
+    "param.dropout": {
+      "title": "Dropout",
+      "body": "Randomly switches off a fraction of values during training so the model cannot lean on any single one. Zero means off.",
+      "manual": "architecture#dropout"
+    },
+    "param.bias": {
+      "title": "Bias",
+      "body": "Adds a learned offset to every linear layer and LayerNorm. Turning it off gives a few fewer parameters.",
+      "manual": "architecture#bias"
+    },
+    "param.tie_weights": {
+      "title": "Tie weights",
+      "body": "Makes the output head reuse the token embedding matrix, which saves parameters. The glowing tube between the two buildings shows the tie.",
+      "manual": "architecture#weight-tying"
+    },
+    "param.norm": {
+      "title": "LayerNorm placement",
+      "body": "Pre norm normalizes before each sub-layer, as GPT-2 does. Post norm normalizes after the residual add, as the original Transformer did. Pre norm usually trains more easily.",
+      "manual": "architecture#layernorm-placement"
+    },
+    "param.residual_attn": {
+      "title": "Residual around attention",
+      "body": "Adds the attention output back onto its input. Turn it off to see why this shortcut matters: learning gets much harder.",
+      "manual": "architecture#residual-connections"
+    },
+    "param.residual_mlp": {
+      "title": "Residual around MLP",
+      "body": "Adds the MLP output back onto its input. If both residuals are off in a block, you get a warning, because gradients struggle to reach earlier blocks.",
+      "manual": "architecture#residual-connections"
+    },
+    "param.n_head": {
+      "title": "Heads",
+      "body": "How many independent attention patterns a block computes, from 1 to 16. The count must divide the width evenly, or the model will not build.",
+      "manual": "architecture#heads"
+    },
+    "param.mult": {
+      "title": "MLP size",
+      "body": "The MLP hidden layer is this many times wider than the model width, from 1 to 8. The default is 4.",
+      "manual": "architecture#mlp-size"
+    },
+    "param.fn": {
+      "title": "Activation function",
+      "body": "Chooses between gelu, relu and silu. They all bend the signal slightly differently; relu zeroes every negative value.",
+      "manual": "architecture#activation-function"
+    },
+    "param.enabled": {
+      "title": "LayerNorm enabled",
+      "body": "Switches this LayerNorm on or off. When it is off the gate in the scene turns to glass and values pass through unchanged.",
+      "manual": "architecture#layernorm-switch"
+    },
+    "scene.canal": {
+      "title": "Residual canal",
+      "body": "The glowing channel running through the city is the residual stream, the running state of each character. Every layer adds to it instead of replacing it.",
+      "manual": "the-city#the-residual-canal"
+    },
+    "scene.tower": {
+      "title": "Towers",
+      "body": "Crystal towers are attention heads, and the output tower is the final head that turns the stream into next-character guesses. Click a tower to select it.",
+      "manual": "the-city#attention-towers"
+    },
+    "scene.heatmap": {
+      "title": "Attention heatmap",
+      "body": "A grid showing how much each character looks at each earlier character. Brighter means more attention, and the upper right is empty because the model cannot look ahead.",
+      "manual": "the-city#heatmaps"
+    },
+    "scene.cloud": {
+      "title": "Glowing clouds",
+      "body": "Each point is one activation value from the real model. Gold points are positive, indigo points are negative, and larger or brighter means a bigger value.",
+      "manual": "the-city#glowing-clouds"
+    },
+    "scene.pulse": {
+      "title": "Light pulses",
+      "body": "A pulse is one character travelling through the model. In inference you can follow the newest character from input to output.",
+      "manual": "the-city#light-pulses"
+    },
+    "scene.label": {
+      "title": "Labels",
+      "body": "Floating text names the parts of the city. Small labels such as head numbers only appear on devices that can afford them.",
+      "manual": "the-city#labels"
+    },
+    "generate.prompt": {
+      "title": "Prompt",
+      "body": "The text the model continues. Try a speaker name like ROMEO: followed by a colon. Only characters seen in the training text work.",
+      "manual": "inference#prompt-and-temperature"
+    },
+    "generate.temperature": {
+      "title": "Temperature",
+      "body": "Low values make the model pick its safest guess every time. High values make it take more risks, which is more varied and more wrong.",
+      "manual": "inference#prompt-and-temperature"
+    },
+    "generate.go": {
+      "title": "Generate",
+      "body": "Writes new text from the prompt, one character at a time. If you have not trained, expect noise.",
+      "manual": "inference#how-generation-works"
+    },
+    "fly.keys": {
+      "title": "Flying with the keyboard",
+      "body": "Click the scene to capture the mouse, then use W A S D to move and Q and E to go down and up. Hold Shift to go eight times faster, and press a number key to jump to a viewpoint.",
+      "manual": "flying#web-keys"
+    },
+    "fly.touch": {
+      "title": "Flying by touch",
+      "body": "Drag with one finger to look around, drag with two fingers to slide, and pinch to move forward and back. Double tap a part to fly to it.",
+      "manual": "flying#iphone-gestures"
+    }
+  },
+  "demos": {
+    "tour": {
+      "title": "A first flight",
+      "summary": "A short flight over the whole city, from input to output.",
+      "steps": [
+        {
+          "say": "Welcome to Tangibility. This city is a small language model, and every building is a real part of it.",
+          "camera": "Overview",
+          "hold": 1
+        },
+        {
+          "say": "Text comes in at the plaza. Each character becomes a tile, and the glowing canal carries it forward.",
+          "camera": "Input",
+          "highlight": "scene.canal"
+        },
+        {
+          "say": "These two buildings turn each character and its position into vectors the model can work with.",
+          "camera": "Input",
+          "highlight": "kind.embedding"
+        },
+        {
+          "say": "Then come the blocks. Each block is a marble district, and there are four to start with.",
+          "camera": "Block 1",
+          "highlight": "kind.block"
+        },
+        {
+          "say": "On the left, crystal towers are attention heads. They decide which earlier characters each character should look at.",
+          "camera": "Block 1",
+          "highlight": "scene.tower"
+        },
+        {
+          "say": "The heatmaps on them show those choices. Brighter squares mean stronger attention.",
+          "camera": "Block 1",
+          "highlight": "scene.heatmap"
+        },
+        {
+          "say": "On the right is the MLP hall. Its glowing clouds are real activation values, gold for positive and indigo for negative.",
+          "camera": "Block 1",
+          "highlight": "scene.cloud"
+        },
+        {
+          "say": "The canal passes through every block. Each layer adds its result to the stream instead of replacing it.",
+          "camera": "Block 4",
+          "highlight": "scene.canal"
+        },
+        {
+          "say": "At the far end, the output tower turns the stream into a guess for the next character.",
+          "camera": "Output",
+          "highlight": "kind.linear"
+        },
+        {
+          "say": "That is the whole model. The other demos show how to change it, train it, and make it write.",
+          "camera": "Overview",
+          "highlight": "control.demo"
+        }
+      ]
+    },
+    "architecture": {
+      "title": "Changing the model",
+      "summary": "Open an MLP, swap its activation, add a block, and compare runs.",
+      "steps": [
+        {
+          "say": "This is the architecture view. Here you change the model, and the city changes with it.",
+          "action": {
+            "kind": "mode",
+            "mode": "architecture"
+          },
+          "camera": "Overview",
+          "highlight": "mode.architecture"
+        },
+        {
+          "say": "First I will train the model as it is, so we have a baseline to compare against.",
+          "action": {
+            "kind": "train",
+            "steps": 40
+          },
+          "highlight": "control.train"
+        },
+        {
+          "say": "Let us look inside the first block. The model panel lists every part as a tree.",
+          "camera": "Block 1",
+          "highlight": "panel.model"
+        },
+        {
+          "say": "I will open the MLP in block one. It expands in place so you can see its three layers.",
+          "action": {
+            "kind": "select",
+            "id": "h.0.mlp"
+          },
+          "highlight": "kind.mlp"
+        },
+        {
+          "say": "The middle layer is the activation. It is gelu right now.",
+          "action": {
+            "kind": "select",
+            "id": "h.0.mlp.act"
+          },
+          "highlight": "kind.activation"
+        },
+        {
+          "say": "I will change it to relu. This is the same edit you make with the inspector.",
+          "action": {
+            "kind": "edit",
+            "edit": {
+              "setParam": {
+                "componentID": "h.0.mlp.act",
+                "key": "fn",
+                "value": {
+                  "choice": "relu"
+                }
+              }
+            }
+          },
+          "highlight": "param.fn",
+          "hold": 1.5
+        },
+        {
+          "say": "Now I will add a fifth block. The new block copies the last one.",
+          "action": {
+            "kind": "edit",
+            "edit": {
+              "setRepeat": {
+                "kind": "block",
+                "count": 5
+              }
+            }
+          },
+          "camera": "Overview",
+          "highlight": "control.blocks",
+          "hold": 1.5
+        },
+        {
+          "say": "The model has changed, so training starts a new run. I will train it for the same number of steps.",
+          "action": {
+            "kind": "train",
+            "steps": 40
+          },
+          "highlight": "control.train"
+        },
+        {
+          "say": "The Runs panel now shows both runs side by side, and spells out exactly what changed.",
+          "highlight": "panel.runs",
+          "hold": 2
+        },
+        {
+          "say": "That is the loop. Change one thing, train, and compare the loss. When this demo ends your original model is put back.",
+          "camera": "Block 5",
+          "highlight": "stat.loss"
+        }
+      ]
+    },
+    "training": {
+      "title": "Watching it learn",
+      "summary": "Train for real and see what the loss and the glow mean.",
+      "steps": [
+        {
+          "say": "This is the training view. The model starts with random weights, so it knows nothing yet.",
+          "action": {
+            "kind": "mode",
+            "mode": "training"
+          },
+          "camera": "Overview",
+          "highlight": "mode.training"
+        },
+        {
+          "say": "The loss measures how wrong the model is. For random guessing it is about four.",
+          "highlight": "stat.loss"
+        },
+        {
+          "say": "I will train for sixty steps. Watch the numbers in the top bar.",
+          "action": {
+            "kind": "train",
+            "steps": 60
+          },
+          "highlight": "control.train"
+        },
+        {
+          "say": "The loss has already dropped. The model has learned which characters are common.",
+          "highlight": "panel.loss",
+          "hold": 1.5
+        },
+        {
+          "say": "Now look at the first block. The clouds and heatmaps you see are the real activations from the latest step.",
+          "camera": "Block 1",
+          "highlight": "scene.cloud"
+        },
+        {
+          "say": "Early in training the attention heatmaps are blurry. Each head spreads its attention almost evenly.",
+          "highlight": "scene.heatmap"
+        },
+        {
+          "say": "Sixty more steps.",
+          "action": {
+            "kind": "train",
+            "steps": 60
+          },
+          "highlight": "stat.step"
+        },
+        {
+          "say": "Validation loss is measured on text the model has not trained on. It should fall along with the loss.",
+          "highlight": "stat.val",
+          "hold": 1.5
+        },
+        {
+          "say": "One more round, this time eighty steps.",
+          "action": {
+            "kind": "train",
+            "steps": 80
+          },
+          "camera": "Overview"
+        },
+        {
+          "say": "That is training. Press Train and let it run, and the loss keeps falling for as long as there is something left to learn.",
+          "highlight": "control.train"
+        }
+      ]
+    },
+    "inference": {
+      "title": "Making it write",
+      "summary": "Generate text from a prompt and follow each character through the model.",
+      "steps": [
+        {
+          "say": "This is the inference view. Here the model writes text instead of learning it.",
+          "action": {
+            "kind": "mode",
+            "mode": "inference"
+          },
+          "camera": "Overview",
+          "highlight": "mode.inference"
+        },
+        {
+          "say": "A model that has never trained would only write noise, so first I will train it for eighty steps.",
+          "action": {
+            "kind": "train",
+            "steps": 80
+          },
+          "highlight": "control.train"
+        },
+        {
+          "say": "The prompt is the text the model continues. I will use ROMEO and a colon.",
+          "camera": "Input",
+          "highlight": "generate.prompt"
+        },
+        {
+          "say": "Temperature controls how bold the guesses are. I will leave it at the default.",
+          "highlight": "generate.temperature"
+        },
+        {
+          "say": "Now I will generate forty characters.",
+          "action": {
+            "kind": "generate",
+            "prompt": "ROMEO:",
+            "tokens": 40
+          },
+          "camera": "Overview",
+          "highlight": "generate.go"
+        },
+        {
+          "say": "Each new character is one light pulse. It enters at the plaza and runs down the canal through every block.",
+          "camera": "Block 1",
+          "highlight": "scene.pulse"
+        },
+        {
+          "say": "The attention heatmaps show which earlier characters the new one looked at while it was being chosen.",
+          "highlight": "scene.heatmap"
+        },
+        {
+          "say": "At the output tower, the tallest bars are the model's top guesses, with their probabilities.",
+          "camera": "Output",
+          "highlight": "scene.tower"
+        },
+        {
+          "say": "The model picks one of those guesses at random, weighted by probability. That character joins the text, and the whole thing repeats.",
+          "highlight": "generate.go"
+        },
+        {
+          "say": "With only a little training the text looks like Shakespeare in shape but not in sense. More training makes it better.",
+          "camera": "Overview",
+          "highlight": "panel.generate"
+        }
+      ]
+    }
+  }
+}

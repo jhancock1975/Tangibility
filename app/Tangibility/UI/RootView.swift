@@ -20,7 +20,9 @@ struct RootView: View {
             VStack(spacing: 8) {
                 TopBar(model: model)
                 if let e = model.editError { ErrorBanner(text: e) }
+                SceneTipCard()
                 Spacer()
+                if model.demo.isActive { DemoCaptionBar(demo: model.demo) }
                 ViewpointBar(model: model).padding(.bottom, 160)
             }
             .padding(.horizontal, 10)
@@ -38,6 +40,10 @@ struct RootView: View {
                 .interactiveDismissDisabled()
         }
         .sheet(isPresented: $model.showSettings) { SettingsSheet(model: model) }
+        .sheet(isPresented: $model.showManual) { ManualSheet() }
+        .animation(.easeInOut(duration: 0.25), value: model.sceneTip)
+        .animation(.easeInOut(duration: 0.25), value: model.demo.isActive)
+        .environment(model)
     }
 }
 
@@ -61,10 +67,14 @@ struct ViewpointBar: View {
                     Button(v.name) { model.fly(to: v) }
                         .buttonStyle(.glass).controlSize(.small)
                         .accessibilityIdentifier("vp-\(v.name)")
+                        .tip(Self.tipID(v.name), compact: true)
                 }
             }
         }
         .opacity(model.snap?.graph == nil ? 0 : 1)
+    }
+    static func tipID(_ name: String) -> String {
+        name.hasPrefix("Block") ? "viewpoint.block" : "viewpoint." + name.lowercased()
     }
 }
 
@@ -79,20 +89,27 @@ struct TopBar: View {
             }
             .pickerStyle(.segmented)
             .accessibilityIdentifier("modePicker")
+            .tip("mode." + (model.status?.mode ?? .architecture).rawValue)
             HStack(spacing: 8) {
                 if model.isTraining {
                     Button { model.pause() } label: { Label("Pause", systemImage: "pause.fill") }
-                        .accessibilityIdentifier("pauseButton")
+                        .accessibilityIdentifier("pauseButton").tip("control.pause", compact: true)
                 } else {
-                    Button { model.startTraining() } label: { Label("Train", systemImage: "play.fill") }
+                    Button { model.startTraining() } label: { Label("Train", systemImage: "play.fill").lineLimit(1).fixedSize() }
                         .accessibilityIdentifier("trainButton")
                         .disabled(model.isGenerating)
+                        .tip("control.train", compact: true)
                 }
                 Button { model.step() } label: { Image(systemName: "forward.frame.fill") }
-                    .accessibilityLabel("Step").accessibilityIdentifier("stepButton")
+                    .accessibilityLabel("Step").accessibilityIdentifier("stepButton").tip("control.step", compact: true)
                 Button { model.resetRun() } label: { Image(systemName: "arrow.counterclockwise") }
-                    .accessibilityLabel("Reset").accessibilityIdentifier("resetButton")
+                    .accessibilityLabel("Reset").accessibilityIdentifier("resetButton").tip("control.reset", compact: true)
                 Spacer()
+                Button { model.easyMode.toggle() } label: { Image(systemName: model.easyMode ? "lightbulb.fill" : "lightbulb") }
+                    .accessibilityLabel("Easy mode").accessibilityValue(model.easyMode ? "on" : "off")
+                    .accessibilityIdentifier("easyModeButton").tip("control.easyMode", compact: true)
+                demoMenu
+
                 Button { model.showSettings = true } label: { Image(systemName: "gearshape") }
                     .accessibilityLabel("Settings").accessibilityIdentifier("settingsButton")
             }
@@ -103,14 +120,28 @@ struct TopBar: View {
         .glassEffect(.regular.tint(Theme.gold.opacity(0.12)), in: .rect(cornerRadius: 20))
     }
 
+    var demoMenu: some View {
+        Menu {
+            ForEach(model.demo.available(current: model.status?.mode), id: \.key) { item in
+                Button { model.demo.play(item.key) } label: { Text(item.demo.title); Text(item.demo.summary) }
+                    .accessibilityIdentifier("demo-\(item.key)")
+            }
+            Divider()
+            Button { model.openManual(link: nil) } label: { Label("User manual", systemImage: "book") }
+                .accessibilityIdentifier("manualButton")
+        } label: { Image(systemName: "play.rectangle") }
+            .accessibilityLabel("Demos").accessibilityIdentifier("demoButton")
+            .tip("control.demo", compact: true)
+    }
+
     var metrics: some View {
         let s = model.status
         return HStack(spacing: 10) {
-            metric("step", "\(s?.step ?? 0)", id: "stepLabel")
-            metric("loss", s?.loss?.lossText ?? "—", id: "lossLabel")
-            metric("val", s?.valLoss?.lossText ?? "—", id: "valLabel")
-            metric("params", s?.parameterCount.map(paramsText) ?? (model.spec.map { _ in "—" } ?? "—"), id: "paramsLabel")
-            if let t = s?.tokensPerSecond, model.isTraining { metric("tok/s", String(format: "%.0f", t), id: "tpsLabel") }
+            metric("step", "\(s?.step ?? 0)", id: "stepLabel").tip("stat.step", compact: true)
+            metric("loss", s?.loss?.lossText ?? "—", id: "lossLabel").tip("stat.loss", compact: true)
+            metric("val", s?.valLoss?.lossText ?? "—", id: "valLabel").tip("stat.val", compact: true)
+            metric("params", s?.parameterCount.map(paramsText) ?? (model.spec.map { _ in "—" } ?? "—"), id: "paramsLabel").tip("stat.params", compact: true)
+            if let t = s?.tokensPerSecond, model.isTraining { metric("tok/s", String(format: "%.0f", t), id: "tpsLabel").tip("stat.tokensPerSecond", compact: true) }
         }
         .font(.caption.monospacedDigit())
         .frame(maxWidth: .infinity)
@@ -150,5 +181,41 @@ struct TemplatePicker: View {
             }
             .padding(24)
         }
+    }
+}
+
+struct DemoCaptionBar: View {
+    let demo: DemoPlayer
+    @Environment(AppModel.self) private var model
+    var body: some View {
+        VStack(alignment: .leading, spacing: 6) {
+            HStack {
+                Text("\(demo.title) · \(demo.stepIndex + 1)/\(demo.stepCount)").font(.caption.weight(.semibold))
+                    .foregroundStyle(.secondary).accessibilityIdentifier("demoProgress")
+                if let t = model.highlightTip.flatMap({ model.guide.tips[$0]?.title }) {
+                    Text(t).font(.caption2.weight(.semibold)).padding(.horizontal, 8).padding(.vertical, 2)
+                        .background(Theme.gold.opacity(0.35), in: Capsule())
+                }
+                Spacer()
+            }
+            Text(demo.caption).font(.callout).fixedSize(horizontal: false, vertical: true)
+                .frame(maxWidth: .infinity, alignment: .leading).accessibilityIdentifier("demoCaption")
+            HStack(spacing: 10) {
+                Button { demo.togglePause() } label: { Image(systemName: demo.state == .paused ? "play.fill" : "pause.fill") }
+                    .accessibilityLabel(demo.state == .paused ? "Resume demo" : "Pause demo").accessibilityIdentifier("demoPause")
+                Button { demo.next() } label: { Image(systemName: "forward.end.fill") }
+                    .accessibilityLabel("Next step").accessibilityIdentifier("demoNext")
+                @Bindable var d = demo
+                Toggle(isOn: $d.muted) { Image(systemName: demo.muted ? "speaker.slash.fill" : "speaker.wave.2.fill") }
+                    .toggleStyle(.button).accessibilityLabel("Mute narration").accessibilityIdentifier("demoMute")
+                Spacer()
+                Button { demo.stop() } label: { Label("Stop", systemImage: "xmark") }
+                    .accessibilityIdentifier("demoStop")
+            }
+            .buttonStyle(.glass).controlSize(.small)
+        }
+        .padding(12)
+        .glassEffect(.regular.tint(Theme.gold.opacity(0.12)), in: .rect(cornerRadius: 18))
+        .accessibilityElement(children: .contain)
     }
 }

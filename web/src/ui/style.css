@@ -119,3 +119,37 @@ input[type=range] { width: 100%; accent-color: var(--teal); margin: 4px 0 0; }
 #vps button:hover { background: rgba(255,240,215,.15); color: var(--cream); }
 #perf { position: fixed; top: 74px; right: 346px; z-index: 4; font-size: 11px; color: var(--faint); }
 #loading { position: fixed; inset: 0; display: flex; align-items: center; justify-content: center; z-index: 40; background: #1b0f12; color: var(--dim); font-size: 15px; }
+
+/* easy mode tooltip, manual, demos */
+#tip { z-index: 60; max-width: 300px; padding: 9px 12px; pointer-events: auto; font-size: 12.5px; }
+#tip b { display: block; color: var(--gold); margin-bottom: 2px; font-size: 13px; }
+#tip .tb { color: var(--cream); }
+#tip .more { display: inline-block; margin-top: 6px; color: var(--teal); font-weight: 600; text-decoration: none; cursor: pointer; }
+#tip .more:hover { text-decoration: underline; }
+.btn.on { background: linear-gradient(180deg, rgba(255,207,122,.95), rgba(240,160,70,.95)); color: #3a1c08; border-color: transparent; font-weight: 600; }
+
+#manual { z-index: 50; top: 70px; bottom: 16px; left: 50%; width: min(980px, calc(100vw - 32px)); transform: translateX(-50%); flex-direction: column; padding: 12px 14px; }
+#manual .mhead { display: flex; justify-content: space-between; align-items: center; padding-bottom: 8px; border-bottom: 1px solid var(--edge); }
+#manual .mcols { display: flex; flex: 1; min-height: 0; gap: 18px; padding-top: 10px; }
+#manual .mlist { width: 200px; flex: none; display: flex; flex-direction: column; gap: 2px; overflow-y: auto; }
+#manual .mlist a { padding: 5px 9px; border-radius: 8px; color: var(--dim); text-decoration: none; cursor: pointer; }
+#manual .mlist a:hover { background: rgba(255,240,215,.1); color: var(--cream); }
+#manual .mlist a.on { background: rgba(109,240,224,.18); color: var(--cream); }
+#manual .mbody { flex: 1; overflow-y: auto; padding-right: 10px; font-size: 14px; line-height: 1.6; scroll-behavior: smooth; }
+.md h1 { font-size: 26px; margin: 0 0 10px; } .md h2 { font-size: 19px; margin: 22px 0 6px; color: var(--gold); }
+.md h3 { font-size: 15px; margin: 16px 0 4px; } .md p { margin: 8px 0; } .md ul, .md ol { margin: 8px 0; padding-left: 22px; }
+.md code { background: rgba(0,0,0,.3); border-radius: 5px; padding: 0 5px; font: 12.5px ui-monospace, Menlo, monospace; }
+.md pre { background: rgba(0,0,0,.3); padding: 8px 10px; border-radius: 10px; overflow-x: auto; }
+.md a { color: var(--teal); cursor: pointer; }
+
+#demobar { z-index: 45; top: 112px; left: 50%; transform: translateX(-50%); width: min(760px, calc(100vw - 32px)); padding: 10px 14px; display: flex; gap: 14px; align-items: center; }
+#demobar .cap { flex: 1; } #demobar .txt { font-size: 15px; margin-top: 2px; }
+#demobar .cbtn { display: flex; gap: 6px; flex: none; flex-wrap: wrap; justify-content: flex-end; max-width: 210px; }
+#demomenu { z-index: 55; width: 330px; padding: 10px; }
+#demomenu .item { display: flex; flex-direction: column; align-items: flex-start; gap: 1px; width: 100%; text-align: left; border: 0; background: transparent; padding: 7px 9px; border-radius: 10px; cursor: pointer; }
+#demomenu .item:hover { background: rgba(255,240,215,.12); }
+.demo-hl { outline: 2px solid var(--gold); outline-offset: 3px; animation: demopulse 1.1s ease-in-out infinite; }
+@keyframes demopulse { 50% { outline-color: rgba(255,207,122,.25); outline-offset: 6px; } }
+#demoring { position: fixed; z-index: 44; width: 90px; height: 90px; margin: -45px 0 0 -45px; border-radius: 50%; border: 3px solid var(--gold);
+  pointer-events: none; animation: demoring 1.2s ease-in-out infinite; box-shadow: 0 0 24px rgba(255,207,122,.6); }
+@keyframes demoring { 50% { transform: scale(1.35); opacity: .35; } }

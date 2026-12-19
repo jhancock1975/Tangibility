@@ -34,17 +34,21 @@ struct SceneContainer: UIViewRepresentable {
         init(_ r: SceneRenderer) { self.r = r }
 
         @objc func orbit(_ g: UIPanGestureRecognizer) {
+            if g.state == .began { r.onTouch?() }
             let t = g.translation(in: g.view); g.setTranslation(.zero, in: g.view)
             r.camera.orbit(dx: Float(t.x), dy: Float(t.y)); r.camera.apply(to: r.cameraEntity)
         }
         @objc func pan(_ g: UIPanGestureRecognizer) {
+            if g.state == .began { r.onTouch?() }
             let t = g.translation(in: g.view); g.setTranslation(.zero, in: g.view)
             r.camera.pan(dx: Float(t.x), dy: Float(t.y)); r.camera.apply(to: r.cameraEntity)
         }
         @objc func pinch(_ g: UIPinchGestureRecognizer) {
+            if g.state == .began { r.onTouch?() }
             r.camera.dolly(scale: Float(g.scale)); g.scale = 1; r.camera.apply(to: r.cameraEntity)
         }
         @objc func tap(_ g: UITapGestureRecognizer) {
+            r.onTouch?()
             if let h = r.hit(at: g.location(in: g.view)) { r.onTap?(h) }
         }
         @objc func doubleTap(_ g: UITapGestureRecognizer) {

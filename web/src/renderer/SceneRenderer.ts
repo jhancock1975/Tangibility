@@ -353,7 +353,7 @@ export class SceneRenderer {
 
   // ---------------------------------------------------------------- picking
 
-  private handleClick(cx: number, cy: number, locked: boolean) {
+  private pickEntry(cx: number, cy: number, locked: boolean): Entry | null {
     const rect = this.canvas.getBoundingClientRect();
     const ndc = locked
       ? new Vector2(0, 0)
@@ -370,8 +370,12 @@ export class SceneRenderer {
     }
     const hits = this.raycaster.intersectObjects(targets, false);
     const hit = hits.find((h) => h.object.userData.entryId);
-    if (hit) {
-      const e = this.entries.get(hit.object.userData.entryId)!;
+    return hit ? this.entries.get(hit.object.userData.entryId) ?? null : null;
+  }
+
+  private handleClick(cx: number, cy: number, locked: boolean) {
+    const e = this.pickEntry(cx, cy, locked);
+    if (e) {
       this.pickCb(e.prim.componentID ?? null, e.prim.drillTarget ?? null, e.prim.id);
     } else if (!locked) {
       this.pickCb(null, null, null);
@@ -379,6 +383,33 @@ export class SceneRenderer {
     } else {
       this.pickCb(null, null, null);
     }
+  }
+
+  /** What is under the pointer (same raycast as click-select), without selecting it. */
+  hoverAt(cx: number, cy: number): { componentID: string; shape: ShapeKind; material: string } | null {
+    if (this.controls.locked) return null;
+    const e = this.pickEntry(cx, cy, false);
+    return e && e.prim.componentID ? { componentID: e.prim.componentID, shape: e.kind, material: e.prim.material } : null;
+  }
+
+  get viewpointList(): Viewpoint[] { return this.viewpoints; }
+  get flying(): boolean { return this.controls.flying; }
+
+  /** Client-pixel position of a component's centre (null if off screen / behind the camera). */
+  screenPointOf(componentID: string): { x: number; y: number } | null {
+    const sum = new Vector3(); let n = 0;
+    for (const e of this.entries.values()) {
+      if (e.prim.componentID !== componentID || e.removing) continue;
+      sum.add(e.obj.getWorldPosition(new Vector3())); n++;
+    }
+    if (!n) return null;
+    sum.divideScalar(n).project(this.camera);
+    if (sum.z > 1 || sum.z < -1) return null;
+    const rect = this.canvas.getBoundingClientRect();
+    return {
+      x: rect.left + ((sum.x + 1) / 2 - this.shift.value.x) * rect.width,
+      y: rect.top + ((1 - sum.y) / 2 - this.shift.value.y) * rect.height,
+    };
   }
 
   // ---------------------------------------------------------------- primitives

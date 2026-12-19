@@ -8,6 +8,9 @@ import type {
 } from './engine/protocol';
 import { fmt, fmtInt, h, replace } from './ui/dom';
 import { lossChart, runColor } from './ui/chart';
+import { isEasy, onEasyChange, setEasy, showTip, hideTip, tipFor } from './ui/guide';
+import { openManual, onManualOpen } from './ui/manual';
+import { DemoPlayer } from './ui/demo';
 
 const clock = () => Date.now() / 1000 - 1.7e9; // same clock as the worker, so pulses line up
 const SPEC_KEY = 'tangibility.spec';
@@ -44,12 +47,12 @@ const dockEl = h('div.glass#dock');
 const vpsEl = h('div.glass#vps');
 const perfEl = h('div#perf.mono');
 const toastEl = h('div#toast');
-const helpEl = h('div.glass#help', null,
+const helpEl = h('div.glass#help', { 'data-tip': 'fly.keys' },
   h('b', null, 'Fly'), ': click empty water to capture the mouse, ', h('kbd', null, 'W A S D'), ' move, ',
   h('kbd', null, 'Q'), '/', h('kbd', null, 'E'), ' down/up, ', h('kbd', null, 'Shift'), ' x8, wheel = speed, ', h('kbd', null, 'Esc'), ' releases. ',
   h('br'), h('b', null, 'Look'), ': drag to look, click a component to select it (glass towers drill in). ',
   h('kbd', null, '1'), '-', h('kbd', null, '9'), ' jump to viewpoints.');
-const helpBtn = h('button.btn.sm#helpbtn', { onclick: () => { helpEl.style.display = helpEl.style.display === 'block' ? 'none' : 'block'; } }, '? Controls');
+const helpBtn = h('button.btn.sm#helpbtn', { 'data-tip': 'fly.keys', onclick: () => { helpEl.style.display = helpEl.style.display === 'block' ? 'none' : 'block'; } }, '? Controls');
 const loading = h('div#loading', null, 'Loading engine…');
 root.append(topEl, leftEl, rightEl, dockEl, vpsEl, helpEl, helpBtn, perfEl, toastEl, loading);
 for (const e of [topEl, leftEl, rightEl, dockEl, vpsEl, helpBtn, perfEl]) e.style.display = 'none';
@@ -73,7 +76,7 @@ async function cmd(req: Request): Promise<Response> {
   return res;
 }
 
-let outlineSig = '', vpSig = '';
+let outlineSig = '', vpSig = '', genSeq = 0;
 function apply(res: Response) {
   if (res.status) S.status = res.status;
   if (res.outline) S.outline = res.outline;
@@ -85,7 +88,7 @@ function apply(res: Response) {
     const sig = res.scene.viewpoints.map((v) => v.name).join('|');
     if (sig !== vpSig) {
       vpSig = sig;
-      replace(vpsEl, ...res.scene.viewpoints.map((v, i) => h('button', { onclick: () => renderer.flyTo(i) }, `${i + 1} ${v.name}`)));
+      replace(vpsEl, ...res.scene.viewpoints.map((v, i) => h('button', { 'data-tip': 'viewpoint.' + v.name.toLowerCase().replace(/\s*\d+$/, ''), onclick: () => renderer.flyTo(i) }, `${i + 1} ${v.name}`)));
     }
   }
   const osig = JSON.stringify(S.outline);
@@ -98,7 +101,7 @@ engine.onTick = (res, timing) => {
   apply(res);
   perfEl.textContent = `${timing.steps} step${timing.steps === 1 ? '' : 's'}/call · ${timing.callMs.toFixed(0)} ms · scene ${timing.sceneMs.toFixed(0)} ms · ${renderer.fps.toFixed(0)} fps`;
 };
-engine.onState = (training, generating) => { S.training = training; S.generating = generating; renderTop(); renderDock(); renderInfer(); };
+engine.onState = (training, generating) => { if (S.generating && !generating) genSeq++; S.training = training; S.generating = generating; renderTop(); renderDock(); renderInfer(); };
 
 function saveSpec(spec: unknown) { if (spec) localStorage.setItem(SPEC_KEY, JSON.stringify(spec)); }
 
@@ -130,7 +133,7 @@ setInterval(() => {
 
 // ------------------------------------------------------------------ top bar
 const modes: [AppMode, string][] = [['architecture', 'Architecture'], ['training', 'Training'], ['inference', 'Inference']];
-const stat = (label: string, value: string) => h('div.stat', null, h('b', null, label), h('span.mono', null, value));
+const stat = (label: string, value: string, tip: string) => h('div.stat', { 'data-tip': tip }, h('b', null, label), h('span.mono', null, value));
 
 async function setMode(m: AppMode) {
   if (S.training) engine.pause();
@@ -150,15 +153,18 @@ function renderTop() {
     h('span.brand', { onclick: () => showPicker() }, 'Tangibility'),
     h('span.sub', null, st?.templateTitle ?? ''),
     h('div.seg', null, ...modes.map(([m, label]) =>
-      h('button', { class: st?.mode === m ? 'on' : '', onclick: () => setMode(m) }, label))),
+      h('button', { 'data-tip': 'mode.' + m, class: st?.mode === m ? 'on' : '', onclick: () => setMode(m) }, label))),
     S.training
-      ? h('button.btn', { onclick: () => engine.pause() }, '⏸ Pause')
-      : h('button.btn.primary', { disabled: blocked || S.generating, onclick: startTrain }, variant ? '▶ Train variant' : '▶ Train'),
-    h('button.btn', { disabled: S.training || blocked, onclick: () => engine.step() }, 'Step'),
-    h('button.btn', { onclick: () => { if (S.training) engine.pause(); void cmd({ cmd: 'resetRun' }); } }, 'Reset'),
+      ? h('button.btn', { 'data-tip': 'control.pause', onclick: () => engine.pause() }, '⏸ Pause')
+      : h('button.btn.primary', { 'data-tip': 'control.train', disabled: blocked || S.generating, onclick: startTrain }, variant ? '▶ Train variant' : '▶ Train'),
+    h('button.btn', { 'data-tip': 'control.step', disabled: S.training || blocked, onclick: () => engine.step() }, 'Step'),
+    h('button.btn', { 'data-tip': 'control.reset', onclick: () => { if (S.training) engine.pause(); void cmd({ cmd: 'resetRun' }); } }, 'Reset'),
+    h('button.btn.sm', { 'data-tip': 'control.demo', 'data-demo-btn': '', onclick: (e: Event) => demo.toggleMenu(e.currentTarget as HTMLElement) }, demo.running ? '■ Stop demo' : '▶ Demo'),
+    h('button.btn.sm', { 'data-tip': 'control.manual', onclick: () => openManual('index') }, 'Manual'),
+    h('button.btn.sm', { 'data-tip': 'control.easyMode', class: isEasy() ? 'on' : '', onclick: () => setEasy(!isEasy()) }, isEasy() ? 'Easy mode: on' : 'Easy mode: off'),
     h('div.stats', null,
-      stat('Step', fmtInt(st?.step)), stat('Loss', fmt(st?.loss)), stat('Val loss', fmt(st?.valLoss)),
-      stat('Tokens/s', fmtInt(st?.tokensPerSecond)), stat('Params', fmtInt(st?.parameterCount ?? S.runs.at(-1)?.parameterCount))));
+      stat('Step', fmtInt(st?.step), 'stat.step'), stat('Loss', fmt(st?.loss), 'stat.loss'), stat('Val loss', fmt(st?.valLoss), 'stat.val'),
+      stat('Tokens/s', fmtInt(st?.tokensPerSecond), 'stat.tokensPerSecond'), stat('Params', fmtInt(st?.parameterCount ?? S.runs.at(-1)?.parameterCount), 'stat.params')));
 }
 
 // ------------------------------------------------------------------ outline (left)
@@ -166,6 +172,7 @@ const outlineBox = h('div#outline');
 const stepperBox = h('div');
 function renderOutline() {
   replace(outlineBox, ...S.outline.map((r) => h('div.row', {
+    'data-tip': 'kind.' + r.kind,
     class: r.selected ? 'sel' : '',
     style: { paddingLeft: `${6 + r.depth * 14}px` },
     title: r.issue ?? '',
@@ -178,7 +185,7 @@ function renderOutline() {
   h('span.k', null, r.kind))));
   const blocks = S.outline.filter((r) => r.kind === 'block').length;
   replace(stepperBox,
-    h('div.stepper', null, h('span.sub', null, 'Blocks'),
+    h('div.stepper', { 'data-tip': 'control.blocks' }, h('span.sub', null, 'Blocks'),
       h('button.btn.sm', { disabled: blocks <= 1, onclick: () => edit({ setRepeat: { kind: 'block', count: blocks - 1 } }) }, '−'),
       h('span.n.mono', null, String(blocks)),
       h('button.btn.sm', { onclick: () => edit({ setRepeat: { kind: 'block', count: blocks + 1 } }) }, '+')));
@@ -193,15 +200,16 @@ const fileInput = h('input', { type: 'file', accept: 'application/json', style: 
   } catch (e) { toast(`Could not import: ${e}`); }
   (fileInput as HTMLInputElement).value = '';
 } });
+leftEl.dataset.tip = 'panel.model'; rightEl.dataset.tip = 'panel.inspector';
 leftEl.append(
   h('h3', null, 'Model'), outlineBox, stepperBox,
   h('div.foot', null,
-    h('button.btn.sm', { onclick: async () => {
+    h('button.btn.sm', { 'data-tip': 'control.export', onclick: async () => {
       const res = await engine.call({ cmd: 'get', want: ['spec'] });
       const a = h('a', { href: URL.createObjectURL(new Blob([JSON.stringify(res.spec, null, 2)], { type: 'application/json' })), download: 'tangibility-spec.json' });
       a.click();
     } }, 'Export spec'),
-    h('button.btn.sm', { onclick: () => (fileInput as HTMLInputElement).click() }, 'Import spec'), fileInput));
+    h('button.btn.sm', { 'data-tip': 'control.import', onclick: () => (fileInput as HTMLInputElement).click() }, 'Import spec'), fileInput));
 
 // ------------------------------------------------------------------ inspector (right)
 let inspSig = '', inspBusy = false;
@@ -235,7 +243,7 @@ function fieldControl(insp: Inspector, f: ParamField): HTMLElement {
     shown.textContent = cur;
     control = h('div.seg', null, ...opts.map((o) => h('button', { class: o === cur ? 'on' : '', onclick: () => send({ choice: o }) }, o)));
   }
-  return h('div.field', null, h('label', null, d.label, shown), control, h('div.help', null, d.help));
+  return h('div.field', { 'data-tip': 'param.' + d.key }, h('label', null, d.label, shown), control, h('div.help', null, d.help));
 }
 
 function updateMetrics(insp: Inspector) {
@@ -269,7 +277,7 @@ function renderInspector() {
     has('move') ? h('button.btn.sm', { disabled: idx <= 0, onclick: () => edit({ move: { componentID: insp.id, toIndex: idx - 1 } }) }, '↑ Up') : null,
     has('move') ? h('button.btn.sm', { disabled: idx < 0 || idx >= blocks.length - 1, onclick: () => edit({ move: { componentID: insp.id, toIndex: idx + 1 } }) }, '↓ Down') : null) : null;
   replace(rightEl,
-    h('h3', null, insp.kind), h('div', { style: { fontSize: '18px', fontWeight: '700' } }, insp.name),
+    h('h3', { 'data-tip': 'kind.' + insp.kind }, insp.kind), h('div', { style: { fontSize: '18px', fontWeight: '700' } }, insp.name),
     h('p.sub', { style: { margin: '4px 0 6px' } }, insp.explanation),
     ...insp.issues.map((m) => h('div.err', null, m)), ...msgs, actions,
     metricsBox,
@@ -281,7 +289,7 @@ window.addEventListener('pointerup', () => { setTimeout(() => { inspBusy = false
 
 // ------------------------------------------------------------------ dock: run comparison / inference
 const inferOut = h('div.out');
-const inferWrap = h('div.infer');
+const inferWrap = h('div.infer', { 'data-tip': 'panel.generate' });
 let inferBuilt = false;
 let dockSig = '';
 
@@ -300,9 +308,9 @@ function renderInfer() {
 }
 
 function buildInfer() {
-  const ta = h('textarea', { value: S.prompt, oninput: (e: Event) => { S.prompt = (e.target as HTMLTextAreaElement).value; } });
+  const ta = h('textarea', { 'data-tip': 'generate.prompt', value: S.prompt, oninput: (e: Event) => { S.prompt = (e.target as HTMLTextAreaElement).value; } });
   const tv = h('span.mono', null, S.temperature.toFixed(2));
-  const gen = h('button.btn.primary.gen', { onclick: () => {
+  const gen = h('button.btn.primary.gen', { 'data-tip': 'generate.go', onclick: () => {
     if (S.generating) { engine.stopGenerate(); return; }
     if (S.training) engine.pause();
     S.text = S.prompt;
@@ -311,8 +319,8 @@ function buildInfer() {
   replace(inferWrap,
     h('h3', null, 'Inference'),
     ta,
-    h('div.ctl', null, gen, h('span.sub', null, 'Temperature'),
-      h('input', { type: 'range', min: 0.1, max: 1.5, step: 0.05, value: S.temperature,
+    h('div.ctl', null, gen, h('span.sub', { 'data-tip': 'generate.temperature' }, 'Temperature'),
+      h('input', { 'data-tip': 'generate.temperature', type: 'range', min: 0.1, max: 1.5, step: 0.05, value: S.temperature,
         oninput: (e: Event) => { S.temperature = Number((e.target as HTMLInputElement).value); tv.textContent = S.temperature.toFixed(2); } }), tv,
       h('span.sub', null, 'Each new character travels through the city as a golden pulse. Train first for readable text.')),
     inferOut);
@@ -344,9 +352,9 @@ function renderDock() {
   dockSig = sig;
   const variant = !!st?.specChangedSinceRun;
   replace(dockEl,
-    h('div.chartbox', null, h('h3', null, 'Loss · train solid, validation dashed'),
+    h('div.chartbox', { 'data-tip': 'panel.loss' }, h('h3', null, 'Loss · train solid, validation dashed'),
       S.runs.length ? lossChart(S.runs) : h('p.sub', null, 'Press Train to start the baseline run. Then edit the architecture and train a variant to compare it here.')),
-    h('div.runs', null,
+    h('div.runs', { 'data-tip': 'panel.runs' },
       h('h3', null, 'Runs'),
       variant && !S.training ? h('button.btn.primary', { onclick: startTrain }, '▶ Train this variant') : null,
       ...S.runs.map(runCard)));
@@ -384,6 +392,59 @@ async function enter(load: () => Promise<Response>) {
   dockSig = ''; inspSig = ''; S.inApp = true;
   renderTop(); renderDock(); renderInspector();
 }
+
+// ------------------------------------------------------------------ easy mode: scene hover tips
+onEasyChange(renderTop);
+let hoverBusy = false, lastHover = '';
+canvas.addEventListener('mousemove', (e) => {
+  if (!isEasy() || !S.inApp || hoverBusy || document.pointerLockElement === canvas) return;
+  hoverBusy = true;
+  requestAnimationFrame(() => {
+    hoverBusy = false;
+    const hit = renderer.hoverAt(e.clientX, e.clientY);
+    let id: string | undefined;
+    if (hit) {
+      const row = S.outline.find((r) => r.id === hit.componentID);
+      const seg = hit.componentID.split('.').pop() ?? '';
+      const kindGuess = row?.kind ?? (tipFor('kind.' + seg) ? seg : undefined);
+      id = hit.shape === 'heatmap' ? 'scene.heatmap' : hit.shape === 'label' ? 'scene.label'
+        : hit.material === 'lightLiquid' ? 'scene.canal' : kindGuess ? 'kind.' + kindGuess
+        : hit.material === 'crystal' ? 'scene.tower' : undefined;
+      if (id && !tipFor(id)) id = undefined;
+    }
+    if (!id) { if (lastHover) { lastHover = ''; hideTip(); } return; }
+    lastHover = id; showTip(id, { x: e.clientX, y: e.clientY });
+  });
+});
+canvas.addEventListener('mouseleave', () => { lastHover = ''; hideTip(); });
+
+// ------------------------------------------------------------------ narrated demos
+const demo = new DemoPlayer({
+  renderer,
+  mode: () => S.status?.mode,
+  step: () => S.status?.step ?? 0,
+  setMode: async (m) => { await setMode(m as AppMode); },
+  select: async (id) => { await cmd({ cmd: 'select', id }); },
+  edit: async (e) => { await edit(e); },
+  loadTemplate: async (id) => { const r = await cmd({ cmd: 'loadTemplate', templateID: id, want: [...ALL, 'spec'] }); if (r.ok) saveSpec(r.spec); },
+  getSpec: async () => (await engine.call({ cmd: 'get', want: ['spec'] })).spec,
+  setSpec: async (spec) => { if (S.training) engine.pause(); const r = await cmd({ cmd: 'setSpec', spec, want: [...ALL, 'spec'] }); if (r.ok) saveSpec(r.spec); },
+  startTraining: () => { void startTrain(); },
+  pauseTraining: () => engine.pause(),
+  isTraining: () => S.training,
+  generate: async (prompt, tokens) => {
+    if (S.training) engine.pause();
+    S.prompt = prompt; S.text = prompt;
+    const seq = genSeq;
+    engine.generate(prompt, S.temperature, tokens);
+    renderInfer();
+    const t0 = performance.now();
+    while (genSeq === seq && performance.now() - t0 < 30000) await new Promise((r) => setTimeout(r, 80));
+  },
+  outlineIdForKind: (k) => S.outline.find((r) => r.kind === k)?.id,
+}, () => { helpEl.style.display = 'none'; });
+demo.onActive = () => renderTop();
+onManualOpen(() => demo.setPaused(true));
 
 // ------------------------------------------------------------------ boot
 if (!('gpu' in navigator)) {

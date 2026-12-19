@@ -1,0 +1,11 @@
+.build/
+.swiftpm/
+node_modules/
+web/dist/
+web/public/engine/
+*.xcuserstate
+xcuserdata/
+DerivedData/
+*.p8
+*.mobileprovision
+.DS_Store

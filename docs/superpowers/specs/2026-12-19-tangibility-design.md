@@ -294,3 +294,31 @@ Likely later: export a design as runnable PyTorch `model.py` (the spec maps
 - **Visual reference.** The r/ClaudeAI post (reddit.com/r/ClaudeAI/s/MbycvSRLrR)
   couldn't be read by any tool. A screenshot or description is needed to pin
   down the look (point clouds? glowing wireframes? solid slabs?).
+
+## Decisions, 2026-12-19 (after the user's go-ahead)
+
+- **Approach B** confirmed. The user said to stop asking and build; the
+  calls below are mine.
+- **Editing scope: fixed variants of the template** (block count and order,
+  per-block norm placement and residual toggles, heads, MLP width and
+  activation, LayerNorm on/off, model width, context, dropout, bias, weight
+  tying), not free rewiring. The spec is a generic `Component` tree with
+  template-defined kinds, so other model families (CNN, RNN, ...) plug in as
+  new `ModelTemplate`s without changing the engine/scene contracts.
+- **Three modes:** *Architecture* (edit from a template, train variants,
+  overlay their loss curves and samples to see the effect of each tweak),
+  *Training* (watch it learn), *Inference* (type a prompt and watch each
+  generated token travel through the model).
+- **Visual reference: Atlantis** (github.com/Noniv/atlantis, MIT): a
+  flyable WebGPU city of white marble, turquoise light-liquid canals, crystal
+  towers, warm low sun, aerial haze, bloom, AgX tone mapping, WASD/QE fly with
+  Shift boost and number-key viewpoints. Mapping: the residual stream is a
+  glowing canal running along +Z; each block is a marble district; attention
+  heads are crystal towers showing their attention maps; MLPs are halls whose
+  hidden activations glow as point clouds; tokens are light pulses flowing
+  down the canal. Web uses Three.js `WebGPURenderer` with bloom, AgX, fog and
+  AO, not a hand-written engine. iPhone uses RealityKit with matching
+  materials.
+- Shared interfaces live in `Sources/TangibilityModel`: `Spec.swift`,
+  `Template.swift`, `TransformerTemplate.swift`, `Frame.swift`,
+  `Primitives.swift`.

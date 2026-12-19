@@ -94,8 +94,8 @@ extension Tape {
         case .relu: for i in 0..<n { op[i] = max(xp[i], 0) }
         case .gelu:
             let s: Float = 0.70710678118654752
-            for i in 0..<n { let v = xp[i]; op[i] = 0.5 * v * (1 + erff32(v * s)) }
-        case .silu: for i in 0..<n { let v = xp[i]; op[i] = v / (1 + exp(-v)) }
+            for i in 0..<n { let v = xp[i]; op[i] = 0.5 * v * (1 + ferf(v * s)) }
+        case .silu: for i in 0..<n { let v = xp[i]; op[i] = v / (1 + fexp(-v)) }
         }
         record(out) { o in
             let g = o.grad!, dx = x.grad!
@@ -105,10 +105,10 @@ extension Tape {
                 let s: Float = 0.70710678118654752, c: Float = 0.3989422804014327
                 for i in 0..<n {
                     let v = xp[i]
-                    dx[i] += g[i] * (0.5 * (1 + erff32(v * s)) + v * c * exp(-0.5 * v * v))
+                    dx[i] += g[i] * (0.5 * (1 + ferf(v * s)) + v * c * fexp(-0.5 * v * v))
                 }
             case .silu:
-                for i in 0..<n { let v = xp[i], sg = 1 / (1 + exp(-v)); dx[i] += g[i] * sg * (1 + v * (1 - sg)) }
+                for i in 0..<n { let v = xp[i], sg = 1 / (1 + fexp(-v)); dx[i] += g[i] * sg * (1 + v * (1 - sg)) }
             }
         }
         return out
@@ -204,7 +204,7 @@ extension Tape {
             var mx = -Float.infinity
             for j in 0..<lim { mx = max(mx, xr[j]) }
             var s: Float = 0
-            for j in 0..<lim { let e = exp(xr[j] - mx); o[j] = e; s += e }
+            for j in 0..<lim { let e = fexp(xr[j] - mx); o[j] = e; s += e }
             let inv = 1 / s
             for j in 0..<lim { o[j] *= inv }
             for j in lim..<C { o[j] = 0 }
@@ -270,8 +270,8 @@ extension Tape {
             var mx = -Float.infinity
             for j in 0..<V { mx = max(mx, l[j]) }
             var s: Float = 0
-            for j in 0..<V { s += exp(l[j] - mx) }
-            total += Double(log(s) + mx - l[targets[r]])
+            for j in 0..<V { s += fexp(l[j] - mx) }
+            total += Double(flog(s) + mx - l[targets[r]])
         }
         out.data[0] = Float(total / Double(N))
         record(out) { o in
@@ -281,9 +281,9 @@ extension Tape {
                 var mx = -Float.infinity
                 for j in 0..<V { mx = max(mx, l[j]) }
                 var s: Float = 0
-                for j in 0..<V { s += exp(l[j] - mx) }
+                for j in 0..<V { s += fexp(l[j] - mx) }
                 let inv = 1 / s
-                for j in 0..<V { d[j] += (exp(l[j] - mx) * inv - (j == targets[r] ? 1 : 0)) * scale }
+                for j in 0..<V { d[j] += (fexp(l[j] - mx) * inv - (j == targets[r] ? 1 : 0)) * scale }
             }
         }
         return out

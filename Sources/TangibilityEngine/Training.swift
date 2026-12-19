@@ -109,7 +109,7 @@ public final class TrainingSession {
         if it < c.warmupSteps { return c.learningRate * Float(it + 1) / Float(c.warmupSteps + 1) }
         if it > c.decaySteps || c.decaySteps <= c.warmupSteps { return c.minLearningRate }
         let ratio = Float(it - c.warmupSteps) / Float(c.decaySteps - c.warmupSteps)
-        let coeff = 0.5 * (1 + cos(Float.pi * ratio))
+        let coeff = 0.5 * (1 + fcos(Float.pi * ratio))
         return c.minLearningRate + coeff * (c.learningRate - c.minLearningRate)
     }
 
@@ -152,7 +152,7 @@ public final class TrainingSession {
 
         let lr = learningRate(at: step)
         let t = Float(step + 1)
-        let bc1 = 1 - pow(config.beta1, t), bc2 = 1 - pow(config.beta2, t)
+        let bc1 = 1 - fpow(config.beta1, t), bc2 = 1 - fpow(config.beta2, t)
         let b1 = config.beta1, b2 = config.beta2
         for (idx, p) in model.params.enumerated() {
             let w = p.tensor.data, g = p.tensor.grad!, m = adamM[idx], v = adamV[idx]
@@ -206,7 +206,7 @@ public final class TrainingSession {
             let row = logits.data[(r * logits.cols)..<((r + 1) * logits.cols)]
             let mx = row.max() ?? 0
             var sum: Float = 0
-            let e = row.map { v -> Float in let x = exp(v - mx); sum += x; return x }
+            let e = row.map { v -> Float in let x = fexp(v - mx); sum += x; return x }
             let top = e.enumerated().sorted { $0.element > $1.element }.prefix(5)
             return top.map { TokenGuess(token: tokenizer.display($0.offset), probability: $0.element / sum) }
         }
@@ -270,7 +270,7 @@ public final class TrainingSession {
         }
         let mx = logits.max()!
         var sum: Float = 0
-        var p = logits.map { v -> Float in let e = exp(v - mx); sum += e; return e }
+        var p = logits.map { v -> Float in let e = fexp(v - mx); sum += e; return e }
         let u = rng.uniform() * sum
         var acc: Float = 0
         for i in p.indices { acc += p[i]; if u < acc { return i } }

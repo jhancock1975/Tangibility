@@ -22,6 +22,6 @@ struct RNG {
     /// Standard normal (Box-Muller).
     mutating func normal() -> Float {
         let u1 = max(uniform(), 1e-12), u2 = uniform()
-        return Float((-2 * log(Double(u1))).squareRoot() * cos(2 * Double.pi * Double(u2)))
+        return Float((-2 * dlog(Double(u1))).squareRoot() * dcos(2 * Double.pi * Double(u2)))
     }
 }

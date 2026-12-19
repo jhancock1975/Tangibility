@@ -13,7 +13,8 @@ let package = Package(
     ],
     targets: [
         .target(name: "TangibilityModel"),
-        .target(name: "TangibilityEngine", dependencies: ["TangibilityModel"]),
+        .target(name: "TangibilityEngine", dependencies: ["TangibilityModel"],
+                swiftSettings: [.unsafeFlags(["-Xcc", "-msimd128"], .when(platforms: [.wasi]))]),
         .target(name: "TangibilityScene", dependencies: ["TangibilityModel"]),
         .executableTarget(name: "TangibilityWeb",
                           dependencies: ["TangibilityModel", "TangibilityEngine", "TangibilityScene"]),

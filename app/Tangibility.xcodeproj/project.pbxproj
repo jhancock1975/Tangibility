@@ -1,0 +1,627 @@
+// !$*UTF8*$!
+{
+	archiveVersion = 1;
+	classes = {
+	};
+	objectVersion = 77;
+	objects = {
+
+/* Begin PBXBuildFile section */
+		287B4E57A90F5B953765F3CA /* TangibilityModel in Frameworks */ = {isa = PBXBuildFile; productRef = 747811DE9036C525032C0582 /* TangibilityModel */; };
+		2F37E77E67715731F57F967D /* SceneStore.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0705DC76B5289CF0E11273FF /* SceneStore.swift */; };
+		2FADA9D4099908A3D7330D3A /* MeshBuilders.swift in Sources */ = {isa = PBXBuildFile; fileRef = 564EC86B222DE827D7A34FA8 /* MeshBuilders.swift */; };
+		3850D95DB9566BBD7AD73D84 /* PostFX.swift in Sources */ = {isa = PBXBuildFile; fileRef = EBA05B5628BEDF3811B31AD1 /* PostFX.swift */; };
+		4B6FE7C63CF04F7ED6D7C6D7 /* TangibilityApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9A77653B60FA89242ED03D37 /* TangibilityApp.swift */; };
+		6386A7AA159F2CC8478D91C4 /* Textures.swift in Sources */ = {isa = PBXBuildFile; fileRef = 84868632FBC0A2C75AC8B8FB /* Textures.swift */; };
+		6A7F60800AB77A2AE7739D40 /* SceneContainer.swift in Sources */ = {isa = PBXBuildFile; fileRef = 01E20B88FB778E57D1A96A50 /* SceneContainer.swift */; };
+		6F3522957D640FF6FAE0A6F8 /* Materials.swift in Sources */ = {isa = PBXBuildFile; fileRef = D6DFC46B4A355E17FA9E6F55 /* Materials.swift */; };
+		79D49C7D76619D8DB0499E88 /* Color.swift in Sources */ = {isa = PBXBuildFile; fileRef = DCC732528B6347664C6FF4C6 /* Color.swift */; };
+		7E89A257D1BAB6F47AB7517E /* DevScreen.swift in Sources */ = {isa = PBXBuildFile; fileRef = 128190B8D1D67CA598DD989F /* DevScreen.swift */; };
+		83D3AA1693FF27C411E63E06 /* TangibilityScene in Frameworks */ = {isa = PBXBuildFile; productRef = CAEEED7951103FD31FF0BA3D /* TangibilityScene */; };
+		93B9C3EE5B3C2C11C0BB9B8C /* PostFX.metal in Sources */ = {isa = PBXBuildFile; fileRef = E5914A7DDDF8A95FA4E6557F /* PostFX.metal */; };
+		A7CFD057B808A3793C948CB5 /* SceneRenderer.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0AC34FB1072F6578071795AA /* SceneRenderer.swift */; };
+		C7F368DA33A218CD5BA30EEF /* PulsePath.swift in Sources */ = {isa = PBXBuildFile; fileRef = ECDE4A1566F8DED34322C199 /* PulsePath.swift */; };
+		DDA7455B9029BD95182C6AB5 /* SkyEnvironment.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7FB69D92838B750756029507 /* SkyEnvironment.swift */; };
+		DE0E6B0CA54070D1B02C2D50 /* RendererTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 6B456F20241E1CE168E7D175 /* RendererTests.swift */; };
+		E19DD1EEAFF6FF0A5D5F87B5 /* TangibilityUITests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 2CA27C92FFB0C3018BA5C8E2 /* TangibilityUITests.swift */; };
+		F8F9B3C5D69C7A7C62761E53 /* FlyCamera.swift in Sources */ = {isa = PBXBuildFile; fileRef = 82763C8C0C001DE9FB892F61 /* FlyCamera.swift */; };
+/* End PBXBuildFile section */
+
+/* Begin PBXContainerItemProxy section */
+		0165000975FBE1B48438A26A /* PBXContainerItemProxy */ = {
+			isa = PBXContainerItemProxy;
+			containerPortal = A4B1B5AA953D06D367A7F239 /* Project object */;
+			proxyType = 1;
+			remoteGlobalIDString = DBA6E29B7CBB05CF8AD8F7F5;
+			remoteInfo = Tangibility;
+		};
+		3AEBEA7A4871F368DB0EA8C7 /* PBXContainerItemProxy */ = {
+			isa = PBXContainerItemProxy;
+			containerPortal = A4B1B5AA953D06D367A7F239 /* Project object */;
+			proxyType = 1;
+			remoteGlobalIDString = DBA6E29B7CBB05CF8AD8F7F5;
+			remoteInfo = Tangibility;
+		};
+/* End PBXContainerItemProxy section */
+
+/* Begin PBXFileReference section */
+		01E20B88FB778E57D1A96A50 /* SceneContainer.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SceneContainer.swift; sourceTree = "<group>"; };
+		0705DC76B5289CF0E11273FF /* SceneStore.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SceneStore.swift; sourceTree = "<group>"; };
+		0AC34FB1072F6578071795AA /* SceneRenderer.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SceneRenderer.swift; sourceTree = "<group>"; };
+		128190B8D1D67CA598DD989F /* DevScreen.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DevScreen.swift; sourceTree = "<group>"; };
+		2CA27C92FFB0C3018BA5C8E2 /* TangibilityUITests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TangibilityUITests.swift; sourceTree = "<group>"; };
+		3858F77835E5AEEF2F3A9661 /* Tangibility */ = {isa = PBXFileReference; lastKnownFileType = folder; name = Tangibility; path = ..; sourceTree = SOURCE_ROOT; };
+		564EC86B222DE827D7A34FA8 /* MeshBuilders.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MeshBuilders.swift; sourceTree = "<group>"; };
+		6B456F20241E1CE168E7D175 /* RendererTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RendererTests.swift; sourceTree = "<group>"; };
+		7FB69D92838B750756029507 /* SkyEnvironment.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SkyEnvironment.swift; sourceTree = "<group>"; };
+		82763C8C0C001DE9FB892F61 /* FlyCamera.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FlyCamera.swift; sourceTree = "<group>"; };
+		84868632FBC0A2C75AC8B8FB /* Textures.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Textures.swift; sourceTree = "<group>"; };
+		9A77653B60FA89242ED03D37 /* TangibilityApp.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TangibilityApp.swift; sourceTree = "<group>"; };
+		ACA3CA2A14342E9145B3C91E /* Tangibility.app */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = wrapper.application; path = Tangibility.app; sourceTree = BUILT_PRODUCTS_DIR; };
+		B436D9BBF65C6F5FD912F86C /* TangibilityTests.xctest */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = wrapper.cfbundle; path = TangibilityTests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
+		BCE836501B7C11AA425EE254 /* TangibilityUITests.xctest */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = wrapper.cfbundle; path = TangibilityUITests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
+		D6DFC46B4A355E17FA9E6F55 /* Materials.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Materials.swift; sourceTree = "<group>"; };
+		DCC732528B6347664C6FF4C6 /* Color.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Color.swift; sourceTree = "<group>"; };
+		E5914A7DDDF8A95FA4E6557F /* PostFX.metal */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.metal; path = PostFX.metal; sourceTree = "<group>"; };
+		EBA05B5628BEDF3811B31AD1 /* PostFX.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PostFX.swift; sourceTree = "<group>"; };
+		ECDE4A1566F8DED34322C199 /* PulsePath.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PulsePath.swift; sourceTree = "<group>"; };
+/* End PBXFileReference section */
+
+/* Begin PBXFrameworksBuildPhase section */
+		34088F5D9F93127AD25D7F61 /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				287B4E57A90F5B953765F3CA /* TangibilityModel in Frameworks */,
+				83D3AA1693FF27C411E63E06 /* TangibilityScene in Frameworks */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXFrameworksBuildPhase section */
+
+/* Begin PBXGroup section */
+		089C6CAAB4F0E2A43A3F3FC1 /* Tangibility */ = {
+			isa = PBXGroup;
+			children = (
+				9A77653B60FA89242ED03D37 /* TangibilityApp.swift */,
+				3FD302AA89BB4442D1DF7695 /* Dev */,
+				805EF418C05C0E287E934696 /* Renderer */,
+			);
+			path = Tangibility;
+			sourceTree = "<group>";
+		};
+		353F5DDD330D79E8BE2DF933 /* TangibilityUITests */ = {
+			isa = PBXGroup;
+			children = (
+				2CA27C92FFB0C3018BA5C8E2 /* TangibilityUITests.swift */,
+			);
+			path = TangibilityUITests;
+			sourceTree = "<group>";
+		};
+		3FD302AA89BB4442D1DF7695 /* Dev */ = {
+			isa = PBXGroup;
+			children = (
+				128190B8D1D67CA598DD989F /* DevScreen.swift */,
+				0705DC76B5289CF0E11273FF /* SceneStore.swift */,
+			);
+			path = Dev;
+			sourceTree = "<group>";
+		};
+		67BB4AC3E6B3C9004D7141BD /* TangibilityTests */ = {
+			isa = PBXGroup;
+			children = (
+				6B456F20241E1CE168E7D175 /* RendererTests.swift */,
+			);
+			path = TangibilityTests;
+			sourceTree = "<group>";
+		};
+		70696382B5D18DA318A838E7 = {
+			isa = PBXGroup;
+			children = (
+				E406A2E5EB17108C8460A2C7 /* Packages */,
+				089C6CAAB4F0E2A43A3F3FC1 /* Tangibility */,
+				67BB4AC3E6B3C9004D7141BD /* TangibilityTests */,
+				353F5DDD330D79E8BE2DF933 /* TangibilityUITests */,
+				BEF499BEB609664B30745F68 /* Products */,
+			);
+			sourceTree = "<group>";
+		};
+		805EF418C05C0E287E934696 /* Renderer */ = {
+			isa = PBXGroup;
+			children = (
+				DCC732528B6347664C6FF4C6 /* Color.swift */,
+				82763C8C0C001DE9FB892F61 /* FlyCamera.swift */,
+				D6DFC46B4A355E17FA9E6F55 /* Materials.swift */,
+				564EC86B222DE827D7A34FA8 /* MeshBuilders.swift */,
+				E5914A7DDDF8A95FA4E6557F /* PostFX.metal */,
+				EBA05B5628BEDF3811B31AD1 /* PostFX.swift */,
+				ECDE4A1566F8DED34322C199 /* PulsePath.swift */,
+				01E20B88FB778E57D1A96A50 /* SceneContainer.swift */,
+				0AC34FB1072F6578071795AA /* SceneRenderer.swift */,
+				7FB69D92838B750756029507 /* SkyEnvironment.swift */,
+				84868632FBC0A2C75AC8B8FB /* Textures.swift */,
+			);
+			path = Renderer;
+			sourceTree = "<group>";
+		};
+		BEF499BEB609664B30745F68 /* Products */ = {
+			isa = PBXGroup;
+			children = (
+				ACA3CA2A14342E9145B3C91E /* Tangibility.app */,
+				B436D9BBF65C6F5FD912F86C /* TangibilityTests.xctest */,
+				BCE836501B7C11AA425EE254 /* TangibilityUITests.xctest */,
+			);
+			name = Products;
+			sourceTree = "<group>";
+		};
+		E406A2E5EB17108C8460A2C7 /* Packages */ = {
+			isa = PBXGroup;
+			children = (
+				3858F77835E5AEEF2F3A9661 /* Tangibility */,
+			);
+			name = Packages;
+			sourceTree = "<group>";
+		};
+/* End PBXGroup section */
+
+/* Begin PBXNativeTarget section */
+		76C9651647DE3FD527CB9D12 /* TangibilityUITests */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = 73B89A620747B9BBD1FEC219 /* Build configuration list for PBXNativeTarget "TangibilityUITests" */;
+			buildPhases = (
+				C7AD8569E19E1B1B72DE5121 /* Sources */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+				7B1D560E9B323988D26B9DEF /* PBXTargetDependency */,
+			);
+			name = TangibilityUITests;
+			packageProductDependencies = (
+			);
+			productName = TangibilityUITests;
+			productReference = BCE836501B7C11AA425EE254 /* TangibilityUITests.xctest */;
+			productType = "com.apple.product-type.bundle.ui-testing";
+		};
+		C0087CE1AE9A2DEB554B7279 /* TangibilityTests */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = 1E9F1CA90BD4120985E384AE /* Build configuration list for PBXNativeTarget "TangibilityTests" */;
+			buildPhases = (
+				B94FCD4E82881B525D9304A8 /* Sources */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+				F93D5EE57E7B9D3A8158F366 /* PBXTargetDependency */,
+			);
+			name = TangibilityTests;
+			packageProductDependencies = (
+			);
+			productName = TangibilityTests;
+			productReference = B436D9BBF65C6F5FD912F86C /* TangibilityTests.xctest */;
+			productType = "com.apple.product-type.bundle.unit-test";
+		};
+		DBA6E29B7CBB05CF8AD8F7F5 /* Tangibility */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = CC3604FDAC382D082BA15F90 /* Build configuration list for PBXNativeTarget "Tangibility" */;
+			buildPhases = (
+				691928FB4746747B8C0A2B12 /* Sources */,
+				34088F5D9F93127AD25D7F61 /* Frameworks */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+			);
+			name = Tangibility;
+			packageProductDependencies = (
+				747811DE9036C525032C0582 /* TangibilityModel */,
+				CAEEED7951103FD31FF0BA3D /* TangibilityScene */,
+			);
+			productName = Tangibility;
+			productReference = ACA3CA2A14342E9145B3C91E /* Tangibility.app */;
+			productType = "com.apple.product-type.application";
+		};
+/* End PBXNativeTarget section */
+
+/* Begin PBXProject section */
+		A4B1B5AA953D06D367A7F239 /* Project object */ = {
+			isa = PBXProject;
+			attributes = {
+				BuildIndependentTargetsInParallel = YES;
+				LastUpgradeCheck = 1600;
+				TargetAttributes = {
+					76C9651647DE3FD527CB9D12 = {
+						DevelopmentTeam = 5H22F8M69N;
+						TestTargetID = DBA6E29B7CBB05CF8AD8F7F5;
+					};
+					C0087CE1AE9A2DEB554B7279 = {
+						DevelopmentTeam = 5H22F8M69N;
+					};
+					DBA6E29B7CBB05CF8AD8F7F5 = {
+						DevelopmentTeam = 5H22F8M69N;
+						ProvisioningStyle = Automatic;
+					};
+				};
+			};
+			buildConfigurationList = 1CA8B9F2C8ADFAAF1C9F8E4E /* Build configuration list for PBXProject "Tangibility" */;
+			developmentRegion = en;
+			hasScannedForEncodings = 0;
+			knownRegions = (
+				Base,
+				en,
+			);
+			mainGroup = 70696382B5D18DA318A838E7;
+			minimizedProjectReferenceProxies = 1;
+			packageReferences = (
+				DA9C7F0B35521D4885EC12FF /* XCLocalSwiftPackageReference ".." */,
+			);
+			preferredProjectObjectVersion = 77;
+			productRefGroup = BEF499BEB609664B30745F68 /* Products */;
+			projectDirPath = "";
+			projectRoot = "";
+			targets = (
+				DBA6E29B7CBB05CF8AD8F7F5 /* Tangibility */,
+				C0087CE1AE9A2DEB554B7279 /* TangibilityTests */,
+				76C9651647DE3FD527CB9D12 /* TangibilityUITests */,
+			);
+		};
+/* End PBXProject section */
+
+/* Begin PBXSourcesBuildPhase section */
+		691928FB4746747B8C0A2B12 /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				79D49C7D76619D8DB0499E88 /* Color.swift in Sources */,
+				7E89A257D1BAB6F47AB7517E /* DevScreen.swift in Sources */,
+				F8F9B3C5D69C7A7C62761E53 /* FlyCamera.swift in Sources */,
+				6F3522957D640FF6FAE0A6F8 /* Materials.swift in Sources */,
+				2FADA9D4099908A3D7330D3A /* MeshBuilders.swift in Sources */,
+				93B9C3EE5B3C2C11C0BB9B8C /* PostFX.metal in Sources */,
+				3850D95DB9566BBD7AD73D84 /* PostFX.swift in Sources */,
+				C7F368DA33A218CD5BA30EEF /* PulsePath.swift in Sources */,
+				6A7F60800AB77A2AE7739D40 /* SceneContainer.swift in Sources */,
+				A7CFD057B808A3793C948CB5 /* SceneRenderer.swift in Sources */,
+				2F37E77E67715731F57F967D /* SceneStore.swift in Sources */,
+				DDA7455B9029BD95182C6AB5 /* SkyEnvironment.swift in Sources */,
+				4B6FE7C63CF04F7ED6D7C6D7 /* TangibilityApp.swift in Sources */,
+				6386A7AA159F2CC8478D91C4 /* Textures.swift in Sources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		B94FCD4E82881B525D9304A8 /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				DE0E6B0CA54070D1B02C2D50 /* RendererTests.swift in Sources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		C7AD8569E19E1B1B72DE5121 /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				E19DD1EEAFF6FF0A5D5F87B5 /* TangibilityUITests.swift in Sources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXSourcesBuildPhase section */
+
+/* Begin PBXTargetDependency section */
+		7B1D560E9B323988D26B9DEF /* PBXTargetDependency */ = {
+			isa = PBXTargetDependency;
+			target = DBA6E29B7CBB05CF8AD8F7F5 /* Tangibility */;
+			targetProxy = 0165000975FBE1B48438A26A /* PBXContainerItemProxy */;
+		};
+		F93D5EE57E7B9D3A8158F366 /* PBXTargetDependency */ = {
+			isa = PBXTargetDependency;
+			target = DBA6E29B7CBB05CF8AD8F7F5 /* Tangibility */;
+			targetProxy = 3AEBEA7A4871F368DB0EA8C7 /* PBXContainerItemProxy */;
+		};
+/* End PBXTargetDependency section */
+
+/* Begin XCBuildConfiguration section */
+		560CF9057DC2B14B9EA1034F /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				BUNDLE_LOADER = "$(TEST_HOST)";
+				GENERATE_INFOPLIST_FILE = YES;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+					"@loader_path/Frameworks",
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = "John-Hancock.tangibilityTests";
+				SDKROOT = iphoneos;
+				TARGETED_DEVICE_FAMILY = "1,2";
+				TEST_HOST = "$(BUILT_PRODUCTS_DIR)/Tangibility.app/Tangibility";
+			};
+			name = Release;
+		};
+		67E89522E81498628B5542F8 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				CODE_SIGN_IDENTITY = "iPhone Developer";
+				CODE_SIGN_STYLE = Automatic;
+				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_KEY_CFBundleDisplayName = Tangibility;
+				INFOPLIST_KEY_ITSAppUsesNonExemptEncryption = NO;
+				INFOPLIST_KEY_LSApplicationCategoryType = "public.app-category.education";
+				INFOPLIST_KEY_UIApplicationSceneManifest_Generation = YES;
+				INFOPLIST_KEY_UILaunchScreen_Generation = YES;
+				INFOPLIST_KEY_UISupportedInterfaceOrientations_iPhone = "UIInterfaceOrientationPortrait UIInterfaceOrientationLandscapeLeft UIInterfaceOrientationLandscapeRight";
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = "John-Hancock.tangibility";
+				PRODUCT_NAME = Tangibility;
+				SDKROOT = iphoneos;
+				SWIFT_DEFAULT_ACTOR_ISOLATION = MainActor;
+				TARGETED_DEVICE_FAMILY = 1;
+			};
+			name = Debug;
+		};
+		8149D2E8F10B247E01013175 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				CODE_SIGN_IDENTITY = "iPhone Developer";
+				CODE_SIGN_STYLE = Automatic;
+				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_KEY_CFBundleDisplayName = Tangibility;
+				INFOPLIST_KEY_ITSAppUsesNonExemptEncryption = NO;
+				INFOPLIST_KEY_LSApplicationCategoryType = "public.app-category.education";
+				INFOPLIST_KEY_UIApplicationSceneManifest_Generation = YES;
+				INFOPLIST_KEY_UILaunchScreen_Generation = YES;
+				INFOPLIST_KEY_UISupportedInterfaceOrientations_iPhone = "UIInterfaceOrientationPortrait UIInterfaceOrientationLandscapeLeft UIInterfaceOrientationLandscapeRight";
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = "John-Hancock.tangibility";
+				PRODUCT_NAME = Tangibility;
+				SDKROOT = iphoneos;
+				SWIFT_DEFAULT_ACTOR_ISOLATION = MainActor;
+				TARGETED_DEVICE_FAMILY = 1;
+			};
+			name = Release;
+		};
+		C38C3743CCF91BD297B149C9 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				BUNDLE_LOADER = "$(TEST_HOST)";
+				GENERATE_INFOPLIST_FILE = YES;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+					"@loader_path/Frameworks",
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = "John-Hancock.tangibilityUITests";
+				SDKROOT = iphoneos;
+				TARGETED_DEVICE_FAMILY = "1,2";
+				TEST_TARGET_NAME = Tangibility;
+			};
+			name = Debug;
+		};
+		C6B25CF8FD9D2A0465894C7C /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				BUNDLE_LOADER = "$(TEST_HOST)";
+				GENERATE_INFOPLIST_FILE = YES;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+					"@loader_path/Frameworks",
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = "John-Hancock.tangibilityTests";
+				SDKROOT = iphoneos;
+				TARGETED_DEVICE_FAMILY = "1,2";
+				TEST_HOST = "$(BUILT_PRODUCTS_DIR)/Tangibility.app/Tangibility";
+			};
+			name = Debug;
+		};
+		D27E02D6BC2B796D2A041480 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				BUNDLE_LOADER = "$(TEST_HOST)";
+				GENERATE_INFOPLIST_FILE = YES;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+					"@loader_path/Frameworks",
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = "John-Hancock.tangibilityUITests";
+				SDKROOT = iphoneos;
+				TARGETED_DEVICE_FAMILY = "1,2";
+				TEST_TARGET_NAME = Tangibility;
+			};
+			name = Release;
+		};
+		F788C1D899B16D1FFC19FA81 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ALWAYS_SEARCH_USER_PATHS = NO;
+				CLANG_ANALYZER_NONNULL = YES;
+				CLANG_ANALYZER_NUMBER_OBJECT_CONVERSION = YES_AGGRESSIVE;
+				CLANG_CXX_LANGUAGE_STANDARD = "gnu++14";
+				CLANG_CXX_LIBRARY = "libc++";
+				CLANG_ENABLE_MODULES = YES;
+				CLANG_ENABLE_OBJC_ARC = YES;
+				CLANG_ENABLE_OBJC_WEAK = YES;
+				CLANG_WARN_BLOCK_CAPTURE_AUTORELEASING = YES;
+				CLANG_WARN_BOOL_CONVERSION = YES;
+				CLANG_WARN_COMMA = YES;
+				CLANG_WARN_CONSTANT_CONVERSION = YES;
+				CLANG_WARN_DEPRECATED_OBJC_IMPLEMENTATIONS = YES;
+				CLANG_WARN_DIRECT_OBJC_ISA_USAGE = YES_ERROR;
+				CLANG_WARN_DOCUMENTATION_COMMENTS = YES;
+				CLANG_WARN_EMPTY_BODY = YES;
+				CLANG_WARN_ENUM_CONVERSION = YES;
+				CLANG_WARN_INFINITE_RECURSION = YES;
+				CLANG_WARN_INT_CONVERSION = YES;
+				CLANG_WARN_NON_LITERAL_NULL_CONVERSION = YES;
+				CLANG_WARN_OBJC_IMPLICIT_RETAIN_SELF = YES;
+				CLANG_WARN_OBJC_LITERAL_CONVERSION = YES;
+				CLANG_WARN_OBJC_ROOT_CLASS = YES_ERROR;
+				CLANG_WARN_QUOTED_INCLUDE_IN_FRAMEWORK_HEADER = YES;
+				CLANG_WARN_RANGE_LOOP_ANALYSIS = YES;
+				CLANG_WARN_STRICT_PROTOTYPES = YES;
+				CLANG_WARN_SUSPICIOUS_MOVE = YES;
+				CLANG_WARN_UNGUARDED_AVAILABILITY = YES_AGGRESSIVE;
+				CLANG_WARN_UNREACHABLE_CODE = YES;
+				CLANG_WARN__DUPLICATE_METHOD_MATCH = YES;
+				COPY_PHASE_STRIP = NO;
+				CURRENT_PROJECT_VERSION = 1;
+				DEBUG_INFORMATION_FORMAT = dwarf;
+				DEVELOPMENT_TEAM = 5H22F8M69N;
+				ENABLE_STRICT_OBJC_MSGSEND = YES;
+				ENABLE_TESTABILITY = YES;
+				GCC_C_LANGUAGE_STANDARD = gnu11;
+				GCC_DYNAMIC_NO_PIC = NO;
+				GCC_NO_COMMON_BLOCKS = YES;
+				GCC_OPTIMIZATION_LEVEL = 0;
+				GCC_PREPROCESSOR_DEFINITIONS = (
+					"$(inherited)",
+					"DEBUG=1",
+				);
+				GCC_WARN_64_TO_32_BIT_CONVERSION = YES;
+				GCC_WARN_ABOUT_RETURN_TYPE = YES_ERROR;
+				GCC_WARN_UNDECLARED_SELECTOR = YES;
+				GCC_WARN_UNINITIALIZED_AUTOS = YES_AGGRESSIVE;
+				GCC_WARN_UNUSED_FUNCTION = YES;
+				GCC_WARN_UNUSED_VARIABLE = YES;
+				IPHONEOS_DEPLOYMENT_TARGET = 26.0;
+				MARKETING_VERSION = 0.1;
+				MTL_ENABLE_DEBUG_INFO = INCLUDE_SOURCE;
+				MTL_FAST_MATH = YES;
+				ONLY_ACTIVE_ARCH = YES;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SDKROOT = iphoneos;
+				SWIFT_ACTIVE_COMPILATION_CONDITIONS = DEBUG;
+				SWIFT_OPTIMIZATION_LEVEL = "-Onone";
+				SWIFT_VERSION = 6.0;
+			};
+			name = Debug;
+		};
+		FF93467EF5F23B99090C099B /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ALWAYS_SEARCH_USER_PATHS = NO;
+				CLANG_ANALYZER_NONNULL = YES;
+				CLANG_ANALYZER_NUMBER_OBJECT_CONVERSION = YES_AGGRESSIVE;
+				CLANG_CXX_LANGUAGE_STANDARD = "gnu++14";
+				CLANG_CXX_LIBRARY = "libc++";
+				CLANG_ENABLE_MODULES = YES;
+				CLANG_ENABLE_OBJC_ARC = YES;
+				CLANG_ENABLE_OBJC_WEAK = YES;
+				CLANG_WARN_BLOCK_CAPTURE_AUTORELEASING = YES;
+				CLANG_WARN_BOOL_CONVERSION = YES;
+				CLANG_WARN_COMMA = YES;
+				CLANG_WARN_CONSTANT_CONVERSION = YES;
+				CLANG_WARN_DEPRECATED_OBJC_IMPLEMENTATIONS = YES;
+				CLANG_WARN_DIRECT_OBJC_ISA_USAGE = YES_ERROR;
+				CLANG_WARN_DOCUMENTATION_COMMENTS = YES;
+				CLANG_WARN_EMPTY_BODY = YES;
+				CLANG_WARN_ENUM_CONVERSION = YES;
+				CLANG_WARN_INFINITE_RECURSION = YES;
+				CLANG_WARN_INT_CONVERSION = YES;
+				CLANG_WARN_NON_LITERAL_NULL_CONVERSION = YES;
+				CLANG_WARN_OBJC_IMPLICIT_RETAIN_SELF = YES;
+				CLANG_WARN_OBJC_LITERAL_CONVERSION = YES;
+				CLANG_WARN_OBJC_ROOT_CLASS = YES_ERROR;
+				CLANG_WARN_QUOTED_INCLUDE_IN_FRAMEWORK_HEADER = YES;
+				CLANG_WARN_RANGE_LOOP_ANALYSIS = YES;
+				CLANG_WARN_STRICT_PROTOTYPES = YES;
+				CLANG_WARN_SUSPICIOUS_MOVE = YES;
+				CLANG_WARN_UNGUARDED_AVAILABILITY = YES_AGGRESSIVE;
+				CLANG_WARN_UNREACHABLE_CODE = YES;
+				CLANG_WARN__DUPLICATE_METHOD_MATCH = YES;
+				COPY_PHASE_STRIP = NO;
+				CURRENT_PROJECT_VERSION = 1;
+				DEBUG_INFORMATION_FORMAT = "dwarf-with-dsym";
+				DEVELOPMENT_TEAM = 5H22F8M69N;
+				ENABLE_NS_ASSERTIONS = NO;
+				ENABLE_STRICT_OBJC_MSGSEND = YES;
+				GCC_C_LANGUAGE_STANDARD = gnu11;
+				GCC_NO_COMMON_BLOCKS = YES;
+				GCC_WARN_64_TO_32_BIT_CONVERSION = YES;
+				GCC_WARN_ABOUT_RETURN_TYPE = YES_ERROR;
+				GCC_WARN_UNDECLARED_SELECTOR = YES;
+				GCC_WARN_UNINITIALIZED_AUTOS = YES_AGGRESSIVE;
+				GCC_WARN_UNUSED_FUNCTION = YES;
+				GCC_WARN_UNUSED_VARIABLE = YES;
+				IPHONEOS_DEPLOYMENT_TARGET = 26.0;
+				MARKETING_VERSION = 0.1;
+				MTL_ENABLE_DEBUG_INFO = NO;
+				MTL_FAST_MATH = YES;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SDKROOT = iphoneos;
+				SWIFT_COMPILATION_MODE = wholemodule;
+				SWIFT_OPTIMIZATION_LEVEL = "-O";
+				SWIFT_VERSION = 6.0;
+			};
+			name = Release;
+		};
+/* End XCBuildConfiguration section */
+
+/* Begin XCConfigurationList section */
+		1CA8B9F2C8ADFAAF1C9F8E4E /* Build configuration list for PBXProject "Tangibility" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				F788C1D899B16D1FFC19FA81 /* Debug */,
+				FF93467EF5F23B99090C099B /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Debug;
+		};
+		1E9F1CA90BD4120985E384AE /* Build configuration list for PBXNativeTarget "TangibilityTests" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				C6B25CF8FD9D2A0465894C7C /* Debug */,
+				560CF9057DC2B14B9EA1034F /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Debug;
+		};
+		73B89A620747B9BBD1FEC219 /* Build configuration list for PBXNativeTarget "TangibilityUITests" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				C38C3743CCF91BD297B149C9 /* Debug */,
+				D27E02D6BC2B796D2A041480 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Debug;
+		};
+		CC3604FDAC382D082BA15F90 /* Build configuration list for PBXNativeTarget "Tangibility" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				67E89522E81498628B5542F8 /* Debug */,
+				8149D2E8F10B247E01013175 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Debug;
+		};
+/* End XCConfigurationList section */
+
+/* Begin XCLocalSwiftPackageReference section */
+		DA9C7F0B35521D4885EC12FF /* XCLocalSwiftPackageReference ".." */ = {
+			isa = XCLocalSwiftPackageReference;
+			relativePath = ..;
+		};
+/* End XCLocalSwiftPackageReference section */
+
+/* Begin XCSwiftPackageProductDependency section */
+		747811DE9036C525032C0582 /* TangibilityModel */ = {
+			isa = XCSwiftPackageProductDependency;
+			productName = TangibilityModel;
+		};
+		CAEEED7951103FD31FF0BA3D /* TangibilityScene */ = {
+			isa = XCSwiftPackageProductDependency;
+			productName = TangibilityScene;
+		};
+/* End XCSwiftPackageProductDependency section */
+	};
+	rootObject = A4B1B5AA953D06D367A7F239 /* Project object */;
+}

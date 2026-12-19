@@ -18,7 +18,12 @@ let package = Package(
         .executableTarget(name: "TangibilityWeb",
                           dependencies: ["TangibilityModel", "TangibilityEngine", "TangibilityScene"]),
         .executableTarget(name: "SceneDump", dependencies: ["TangibilityModel", "TangibilityScene"]),
+        .executableTarget(name: "TangibilityBench",
+                          dependencies: ["TangibilityModel", "TangibilityEngine"]),
         .testTarget(name: "TangibilityModelTests", dependencies: ["TangibilityModel"]),
+        .testTarget(name: "TangibilityEngineTests",
+                    dependencies: ["TangibilityModel", "TangibilityEngine"],
+                    exclude: ["Fixtures"]),
         .testTarget(name: "TangibilityScenesTests", dependencies: ["TangibilityModel", "TangibilityScene"]),
     ]
 )

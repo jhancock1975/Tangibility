@@ -17,6 +17,8 @@ let package = Package(
         .target(name: "TangibilityScene", dependencies: ["TangibilityModel"]),
         .executableTarget(name: "TangibilityWeb",
                           dependencies: ["TangibilityModel", "TangibilityEngine", "TangibilityScene"]),
+        .executableTarget(name: "SceneDump", dependencies: ["TangibilityModel", "TangibilityScene"]),
         .testTarget(name: "TangibilityModelTests", dependencies: ["TangibilityModel"]),
+        .testTarget(name: "TangibilityScenesTests", dependencies: ["TangibilityModel", "TangibilityScene"]),
     ]
 )

@@ -339,3 +339,42 @@ narrated demo for each view.
   API, AVSpeechSynthesizer), always captioned, with pause, next and stop, and a mute switch.
   Demo actions go through the same Studio calls a person uses, so the demo's training is real.
   A demo that edits the architecture saves the spec first and restores it on stop.
+
+## Decisions, 2026-12-23 (room mode)
+
+Asked for: an enormous transformer overlaid on the physical space, with the phone as a window into
+it, so that turning shows different parts of the model you are standing in. The calls below are mine.
+
+- **iPhone app only, with ARKit.** Safari on iPhone has no WebXR, so the web build can't do this.
+- **It is the way in.** Phones that support world tracking open straight into the room. The flying
+  view stays for editing, one tap away.
+- **The phone's pose is the camera.** Nothing in the app ever turns the view. Moving to another block
+  slides the model under the person and keeps its heading.
+- **A hall, not the city.** The first try overlaid the fly-over city. On a phone it failed: blocks were
+  14 m long so a few steps changed nothing, nothing surrounded you, and stray pinches shrank it to a toy.
+  `HallLayout` is a separate shared layout: life size, 4 m wide, about 6.4 m per block, data on both walls.
+- **The model can't be dragged or pinched** in the room. Walking and Back/Next stops move you. A
+  hold-to-walk button was tried and dropped: its purpose wasn't clear to the user.
+- **Captions follow the gaze.** `SceneGraph.panels` holds each part's box and plain-language text, with
+  live values from the frame. No jargon without its plain meaning first.
+- **Text in and text out are literal.** Letters fly from the text wall along their own row of the real
+  embedding table (`Frame.embeddingTable`) into their column. At the far end every vocabulary entry has a
+  lane carrying its logit, then its chance (`Frame.nextScores`), to the pick. A character has the same lane
+  at both ends. In writing, the pick flies back to the text wall.
+- **Moving without walking.** A stick and turn buttons move the hall around the person
+  (`RoomPlacement.move`, `turnRight`), kept inside the walls. Reset goes to the start, straightens the hall,
+  or jumps to a stop. They work alongside real walking.
+- **The guided tour** (`HallTour`, content in `guide.json` under `hallTour`) never turns the view. It says
+  which way to turn, waits up to 8 seconds, then talks.
+- **Glasses are an external screen.** VITURE has no iPhone SDK for head tracking (checked 2026-12-23), so
+  the phone steers. `SceneRenderer(following:)` draws the hall again from the leader's pose, once, or once
+  per eye when the screen is double width (3840x1080). The phone's tilt when the glasses connect counts as
+  level. Standalone headsets (Vision Pro, Quest) aren't supported.
+- **It trains on arrival**, since the walls are empty until there is a real frame to show.
+- **The room has its own ARView**, created in `.ar` mode. Switching the city's view from `.nonAR` tracked
+  the phone but never drew the camera picture.
+- **No `BillboardComponent`.** It crashes in CoreRE when one of two ARViews is torn down; the renderer
+  turns labels itself.
+- `SceneGraph.standpoints` and `RoomPlacement` are shared Swift. The app adds the ARKit session and controls.
+- The simulator has no camera: `--room --room-yaw=90 --room-spot="Block 2"` stands in it with a fixed
+  pose. On a phone, `--room-log` prints tracking, frame rate and average picture brightness.

@@ -146,6 +146,23 @@ private func manualAnchors() throws -> [String: Set<String>] {
         }
     }
 
+    @Test func hallTourStopsAndPanelsExist() throws {
+        struct Tour: Decodable { struct Step: Decodable { var say: String, stop: String, look: String?, action: String?, hold: Double? }; var title: String; var steps: [Step] }
+        struct File: Decodable { var hallTour: Tour }
+        let t = try JSONDecoder().decode(File.self, from: Data(contentsOf: contentDir.appendingPathComponent("guide.json"))).hallTour
+        let studio = Studio(corpus: String(repeating: "To be, or not to be. ", count: 100))
+        studio.setInside(true)
+        try studio.train(steps: 1)
+        let g = studio.scene(time: 0)
+        #expect((8...16).contains(t.steps.count))
+        for (i, s) in t.steps.enumerated() {
+            #expect(g.standpoints.contains { $0.name == s.stop }, "[\(i)] no stop \(s.stop)")
+            if let l = s.look { #expect(g.panels.contains { $0.id == l }, "[\(i)] no panel \(l)") }
+            if let a = s.action { #expect(["write", "learn"].contains(a)) }
+            #expect(!s.say.contains("_") && !s.say.contains("!") && s.say.count < 260, "[\(i)] narration")
+        }
+    }
+
     /// Walks each demo on a fresh Studio: edits must apply, cameras must exist in the layout
     /// at that point, selected ids must exist. Train and generate are only checked for shape.
     @Test func demoActionsApplyAndCamerasExist() throws {

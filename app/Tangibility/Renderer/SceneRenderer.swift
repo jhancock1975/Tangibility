@@ -31,7 +31,22 @@ final class SceneRenderer {
     private(set) var maxLOD = 1
     var adaptiveLOD = true
     var loopPulses = true
-    private(set) var clock: Double = 0
+    var room: RoomState?                   // non-nil in room mode
+    var onRoomFocus: ((RoomFocus) -> Void)?
+    var onRoomStatus: ((RoomStatus) -> Void)?
+    var onTurnHint: ((TurnHint?) -> Void)?
+    var turnHint: TurnHint?
+    /// Panel the guided tour wants the person to face.
+    var tourTarget: String?
+    /// Set on a renderer that draws another one's view on glasses, offset sideways for this eye.
+    let follows: Bool
+    weak var leader: SceneRenderer?
+    let eyeOffset: Float
+    #if DEBUG
+    var followerFPS: [Double] = []      // for --room-log
+    #endif
+    var clock: Double = 0
+    static let backdrop = UIColor(red: 0.8, green: 0.7, blue: 0.55, alpha: 1)
 
     struct Record {
         var entity: ModelEntity
@@ -44,6 +59,8 @@ final class SceneRenderer {
     private var flowIDs: [String] = []
     private var dying: [(Entity, Double)] = []
     private var colorTweens: [String: (from: Primitive, start: Double)] = [:]
+    /// Primitives a pulse can light; dark otherwise.
+    private var lightable = Set<String>(), lit = Set<String>()
     private var pulseNodes: [String: PulseNode] = [:]
     private var updateSub: (any Cancellable)?
     private var sunLight = Entity()
@@ -61,16 +78,30 @@ final class SceneRenderer {
     private var fpsAccum = 0.0, fpsFrames = 0, slowFrames = 0, fastFrames = 0
     private(set) var fps: Double = 0
 
-    init() {
-        arView = ARView(frame: .zero, cameraMode: .nonAR, automaticallyConfigureSession: false)
+    /// The room gets a renderer of its own whose view is a camera view from birth: switching one
+    /// ARView from .nonAR to .ar tracks the phone but keeps painting the old background.
+    enum RoomKind { case camera, simulated }
+
+    /// One eye of the glasses.
+    convenience init(following leader: SceneRenderer, eyeOffset: Float) {
+        self.init(room: .simulated, follows: true, eyeOffset: eyeOffset)
+        self.leader = leader
+        if let g = leader.graph { apply(g) }
+    }
+
+    init(room kind: RoomKind? = nil, follows: Bool = false, eyeOffset: Float = 0) {
+        self.follows = follows
+        self.eyeOffset = eyeOffset
+        arView = ARView(frame: .zero, cameraMode: kind == .camera ? .ar : .nonAR, automaticallyConfigureSession: false)
         arView.renderOptions.formUnion([.disableMotionBlur, .disableDepthOfField, .disableCameraGrain])
-        arView.environment.background = .color(UIColor(red: 0.8, green: 0.7, blue: 0.55, alpha: 1))
+        if kind != .camera { arView.environment.background = .color(kind == nil ? Self.backdrop : UIColor(white: follows ? 0 : 0.16, alpha: 1)) }
         arView.backgroundColor = .black
 
         let anchor = AnchorEntity(world: .zero)
         anchor.addChild(content)
         cameraEntity.camera = PerspectiveCameraComponent(near: 0.15, far: 4000, fieldOfViewInDegrees: 62)
-        anchor.addChild(cameraEntity)
+        if follows { cameraEntity.camera.fieldOfViewOrientation = .vertical; cameraEntity.camera.fieldOfViewInDegrees = 48 }
+        if kind != .camera { anchor.addChild(cameraEntity) }
         arView.scene.addAnchor(anchor)
 
 
@@ -79,7 +110,9 @@ final class SceneRenderer {
 
         // iOS 27 has a native bloom component. Earlier systems use the ARView post-process callback
         // (which traps on iOS 27, so it is only attached below that).
-        if #available(iOS 27, *) {
+        if kind != nil {
+            // no bloom over the real room
+        } else if #available(iOS 27, *) {
             cameraEntity.components.set(BloomComponent(scope: .unbounded))
             var o = BloomOptionsComponent()
             o.strength = 1.5; o.threshold = 0.55; o.blurRadius = 12
@@ -90,6 +123,14 @@ final class SceneRenderer {
             DispatchQueue.main.async { fx?.attach(to: view) }
         }
 
+        if let kind {
+            content.isEnabled = false      // nothing is drawn until we know where to put it
+        }
+        if let kind, !follows {
+            let s = RoomState(session: RoomSession(view: arView, simulated: kind == .simulated), spotName: "Input")
+            room = s
+            s.session.start(now: clock)
+        }
         updateSub = arView.scene.subscribe(to: SceneEvents.Update.self) { [weak self] e in
             let dt = e.deltaTime
             MainActor.assumeIsolated { self?.tick(dt) }
@@ -107,10 +148,17 @@ final class SceneRenderer {
         return m
     }
 
+    /// Stops per-frame work and empties the scene, for a renderer about to be dropped.
+    func shutDown() {
+        updateSub?.cancel(); updateSub = nil
+        arView.scene.anchors.removeAll()
+    }
+
     // MARK: Scene diff
 
     func apply(_ g: SceneGraph) {
-        let first = graph == nil
+        // Animations don't run on hidden entities, so anything added before the hall is shown appears at full size.
+        let first = graph == nil || !content.isEnabled
         graph = g
         setupSky(g)
 
@@ -122,9 +170,9 @@ final class SceneRenderer {
                 records[p.id] = r
             } else {
                 var r = create(p)
-                if !first { r.spawn = clock; r.entity.scale = SIMD3(repeating: 0.001) ; grow(r.entity, to: p) }
+                content.addChild(r.entity)   // before growing: an entity outside the scene never animates
+                if !first, p.shape != .label { r.spawn = clock; r.entity.scale = SIMD3(repeating: 0.001); grow(r.entity, to: p) }
                 records[p.id] = r
-                content.addChild(r.entity)
             }
         }
         for (id, r) in records where !seen.contains(id) {
@@ -169,7 +217,7 @@ final class SceneRenderer {
     private func buildGeometry(_ r: inout Record, _ p: Primitive) {
         let e = r.entity
         e.components.remove(CollisionComponent.self)
-        for c in e.children { c.removeFromParent() }
+        e.children.removeAll()     // removing one by one while iterating skips every other child
         var shapeForHit: ShapeResource?
         switch p.shape {
         case .box:
@@ -229,7 +277,6 @@ final class SceneRenderer {
         shadow.position = [-b.center.x + 0.0045, -b.center.y - 0.0045, -0.006]
         e.addChild(shadow)
         e.addChild(child)
-        e.components.set(BillboardComponent())
     }
 
     private func update(_ r: inout Record, to p: Primitive, animate: Bool) {
@@ -249,7 +296,7 @@ final class SceneRenderer {
             if animate { colorTweens[p.id] = (from: old, start: clock) } else { setMaterial(r.entity, p) }
         }
         let t = transform(for: p)
-        if animate {
+        if animate, p.shape != .label {
             r.entity.move(to: t, relativeTo: r.entity.parent ?? content, duration: 0.3, timingFunction: .easeInOut)
         } else { r.entity.transform = t }
         r.prim = p
@@ -283,7 +330,7 @@ final class SceneRenderer {
             if let t = Textures.resource(SkyEnvironment.image(sun: g.sunDirection, haze: g.hazeColor)) { um.color = .init(tint: .white, texture: .init(t)) }
             um.faceCulling = .front
             skyDome = ModelEntity(mesh: .generateSphere(radius: 3000), materials: [um])
-            content.addChild(skyDome)
+            if !inRoom { content.addChild(skyDome) }
             arView.environment.lighting.intensityExponent = -0.15
         }
         sunLight.removeFromParent()
@@ -312,6 +359,8 @@ final class SceneRenderer {
     }
 
     private func syncPulses(_ pulses: [Pulse]) {
+        lightable = Set(pulses.flatMap { ($0.lights ?? []).flatMap(\.ids) })
+        for r in records.values where r.prim.id.contains(".hot.") { r.entity.isEnabled = lit.contains(r.prim.id) && lightable.contains(r.prim.id) }
         var ids = Set<String>()
         for p in pulses {
             ids.insert(p.id)
@@ -332,8 +381,7 @@ final class SceneRenderer {
                 let tm = ModelEntity(mesh: mesh, materials: [UnlitMaterial(color: p.color.scaled(1.2).uiColor)])
                 tm.position = [-mesh.bounds.center.x, -mesh.bounds.center.y, 0]
                 l.addChild(tm)
-                l.scale = SIMD3(repeating: max(0.45, p.size * 1.6) / Self.labelFont * 0.5)
-                l.components.set(BillboardComponent())
+                l.scale = SIMD3(repeating: (p.size < 0.3 ? p.size * 2 : max(0.45, p.size * 1.6)) / Self.labelFont * 0.5)
                 node.label = l; node.root.addChild(l)
             }
             node.root.isEnabled = false
@@ -347,31 +395,42 @@ final class SceneRenderer {
     static func pulseFraction(_ p: Pulse, at t: Double, loop: Bool) -> Float? {
         var local = t - p.startTime
         if local < 0 { return nil }
-        if loop { local = local.truncatingRemainder(dividingBy: p.duration + 1.0) }
+        if loop { local = local.truncatingRemainder(dividingBy: p.period ?? p.duration + 1.0) }
         let f = local / max(p.duration, 0.001)
         return f > 1 ? nil : Float(f)
     }
 
     private func updatePulses() {
+        var now = Set<String>()
         for n in pulseNodes.values {
             guard let f = Self.pulseFraction(n.pulse, at: clock, loop: loopPulses), n.path.length > 0 else { n.root.isEnabled = false; continue }
             n.root.isEnabled = true
             let d = f * n.path.length
             let head = n.path.position(atDistance: d)
             n.head.position = head
+            for l in n.pulse.lights ?? [] {
+                guard let r = records[l.at] else { continue }
+                let d = abs(head - r.prim.position.simd) - r.prim.scale.simd / 2
+                if d.max() < 0.15 { now.formUnion(l.ids) }
+            }
             let step = max(0.2, n.pulse.size * 0.7)
             for (i, s) in n.trail.enumerated() { s.position = n.path.position(atDistance: d - step * Float(i + 1)) }
-            n.label?.position = head + [0, max(0.7, n.pulse.size * 1.1), 0]
+            n.label?.position = head + [0, n.pulse.size < 0.3 ? n.pulse.size * 1.3 : max(0.7, n.pulse.size * 1.1), 0]
             let pulse = 1 + 0.12 * Float(sin(clock * 9))
             n.head.scale = SIMD3(repeating: pulse)
         }
+        for id in lit.subtracting(now) { records[id]?.entity.isEnabled = false }
+        for id in now.subtracting(lit) { records[id]?.entity.isEnabled = true }
+        lit = now
     }
 
     // MARK: Per frame
 
-    private func tick(_ dt: Double) {
+    func tick(_ dt: Double) {
         clock += dt
-        if camera.update(now: clock) { camera.apply(to: cameraEntity) }
+        if follows { if let leader { loopPulses = leader.loopPulses; follow(leader) } }
+        else if inRoom { tickRoom(dt) }
+        else if camera.update(now: clock) { camera.apply(to: cameraEntity) }
         updatePulses()
         updateFlow()
         updateWater()
@@ -392,16 +451,25 @@ final class SceneRenderer {
         }
     }
 
-    private var labelPhase = 0
+    /// Turns text toward `eye` (model space). RealityKit's BillboardComponent crashes in CoreRE when one
+    /// of two ARViews goes away, which is what leaving the room does.
+    private func face(_ e: Entity, _ eye: SIMD3<Float>) {
+        let d = eye - e.position, flat = (d.x * d.x + d.z * d.z).squareRoot()
+        guard flat > 1e-4 else { return }
+        e.orientation = simd_quatf(angle: atan2(d.x, d.z), axis: [0, 1, 0]) * simd_quatf(angle: -atan2(d.y, flat), axis: [1, 0, 0])
+    }
+
     /// Far labels are hidden so the overview isn't a soup of tiny text.
-    private func updateLabels() {
-        labelPhase += 1
-        guard labelPhase % 6 == 0 else { return }
-        let cam = camera.position
+    func updateLabels() {
+        // Entity positions are in model space, so bring the phone into it.
+        let cam = (leader ?? self).room.flatMap { s in s.placement?.model(s.viewEye.vec3).simd } ?? camera.position
         for r in records.values where r.prim.shape == .label {
             let d = simd_distance(cam, r.entity.position)
-            r.entity.isEnabled = r.prim.lod <= maxLOD && d < max(30, r.prim.scale.x * 110)
+            let on = r.prim.lod <= maxLOD && d < (inRoom ? r.prim.scale.x * 60 : max(30, r.prim.scale.x * 110))
+            if r.entity.isEnabled != on { r.entity.isEnabled = on }
+            if on { face(r.entity, cam) }
         }
+        for n in pulseNodes.values where n.root.isEnabled { if let l = n.label { face(l, cam) } }
     }
 
     private func updateFlow() {
@@ -447,18 +515,20 @@ final class SceneRenderer {
     // MARK: Camera and picking
 
     func flyTo(_ v: Viewpoint, duration: Double = 1.2) {
+        if inRoom { stand(at: v.name); return }
         camera.fly(toPosition: v.position.simd, target: v.target.simd, now: clock, duration: duration)
     }
 
     func jump(to v: Viewpoint) {
+        if inRoom { stand(at: v.name); return }
         camera.cancelFlight(); camera.set(position: v.position.simd, target: v.target.simd); camera.apply(to: cameraEntity)
     }
 
-    /// World-space bounds of everything that belongs to a component.
+    /// Model-space bounds of everything that belongs to a component.
     func bounds(ofComponent id: String) -> (min: SIMD3<Float>, max: SIMD3<Float>)? {
         var lo = SIMD3<Float>(repeating: .infinity), hi = SIMD3<Float>(repeating: -.infinity)
         for r in records.values where (r.prim.componentID == id || (r.prim.componentID?.hasPrefix(id + ".") ?? false)) && r.prim.material != .ground && r.prim.shape != .label && !r.prim.id.hasPrefix("sel.") {
-            let b = r.entity.visualBounds(relativeTo: nil)
+            let b = r.entity.visualBounds(relativeTo: content)
             guard b.extents.x.isFinite else { continue }
             lo = simd_min(lo, b.min); hi = simd_max(hi, b.max)
         }
@@ -475,6 +545,7 @@ final class SceneRenderer {
     }
 
     func flyTo(componentID id: String) {
+        if inRoom { return }   // only the person moves the view in the room
         guard let f = framing(componentID: id) else { return }
         camera.fly(toPosition: f.position, target: f.target, now: clock)
     }

@@ -16,6 +16,7 @@ import TangibilityModel
 /// - Primitives with lod >= 1 may be dropped on weak devices (clouds 1, minor labels 1).
 public enum SceneLayout {
     public static func layout(spec: ModelSpec, frame: Frame?, view: ViewState) -> SceneGraph {
+        if view.inside, spec.template == "transformer" { return HallLayout.layout(spec: spec, frame: frame, view: view) }
         var L = Layout(spec: spec, frame: frame, view: view)
         return L.run()
     }

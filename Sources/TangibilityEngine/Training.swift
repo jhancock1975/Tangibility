@@ -227,12 +227,15 @@ public final class TrainingSession {
     /// Forward pass on the fixed probe sequence (first block_size characters of the validation split).
     public func captureFrame() -> Frame {
         let probe = runProbe(ids: probeIds)
-        return Frame(phase: .training, step: step, loss: lastLoss, valLoss: lastValLoss,
+        var f = Frame(phase: .training, step: step, loss: lastLoss, valLoss: lastValLoss,
                      learningRate: lastLR, tokensPerSecond: lastTPS,
                      tokens: probeIds.map { tokenizer.display($0) },
                      activations: probe.activations, attention: probe.attention,
                      predictions: probe.logits.map { predictions($0) } ?? [],
                      gradNorms: lastGradNorms)
+        f.nextScores = probe.logits.map { nextScores($0) }
+        f.embeddingTable = embeddingTable()
+        return f
     }
 
     /// Samples text one character at a time, emitting an inference Frame per new token.
@@ -244,6 +247,7 @@ public final class TrainingSession {
                          onToken: (Frame) -> Bool) -> String {
         var ids = tokenizer.encode(prompt)
         if ids.isEmpty { ids = [tokenizer.encode("\n").first ?? 0] }
+        let table = embeddingTable()     // fixed while generating
         for _ in 0..<maxNewTokens {
             let ctx = Array(ids.suffix(model.blockSize))
             let probe = runProbe(ids: ctx)
@@ -252,10 +256,12 @@ public final class TrainingSession {
             var row = Array(lg.data[((ctx.count - 1) * V)..<(ctx.count * V)])
             let next = Self.sample(&row, temperature: temperature, topK: topK, rng: &sampleRNG)
             ids.append(next)
-            let frame = Frame(phase: .inference, step: step, loss: nil, valLoss: lastValLoss,
+            var frame = Frame(phase: .inference, step: step, loss: nil, valLoss: lastValLoss,
                               tokens: (ctx + [next]).map { tokenizer.display($0) }, newTokenIndex: ctx.count,
                               activations: probe.activations, attention: probe.attention,
                               predictions: predictions(lg))
+            frame.nextScores = nextScores(lg, temperature: temperature, topK: topK)
+            frame.embeddingTable = table
             if !onToken(frame) { break }
         }
         let text = tokenizer.decode(ids)
@@ -263,16 +269,37 @@ public final class TrainingSession {
         return text
     }
 
-    static func sample(_ logits: inout [Float], temperature: Float, topK: Int?, rng: inout RNG) -> Int {
-        if temperature <= 0 { return logits.enumerated().max { $0.element < $1.element }!.offset }
+    /// Unnormalised softmax of the logits after temperature and top-k (both applied in place).
+    static func weights(_ logits: inout [Float], temperature: Float, topK: Int?) -> [Float] {
         for i in logits.indices { logits[i] /= temperature }
         if let k = topK, k < logits.count {
             let kth = logits.sorted(by: >)[k - 1]
             for i in logits.indices where logits[i] < kth { logits[i] = -Float.infinity }
         }
         let mx = logits.max()!
-        var sum: Float = 0
-        var p = logits.map { v -> Float in let e = fexp(v - mx); sum += e; return e }
+        return logits.map { fexp($0 - mx) }
+    }
+
+    func embeddingTable() -> Matrix? {
+        model.params.first { $0.owner == "wte" }.map { FrameProbe.downsample($0.tensor) }
+    }
+
+    /// The last row of `logits` as a score and a chance per character.
+    func nextScores(_ logits: Matrix, temperature: Float = 1, topK: Int? = nil) -> [TokenScore] {
+        let raw = Array(logits.data[((logits.rows - 1) * logits.cols)...])
+        var p: [Float]
+        if temperature <= 0 {
+            let best = raw.indices.max { raw[$0] < raw[$1] }
+            p = raw.indices.map { $0 == best ? 1 : 0 }
+        } else { var l = raw; p = Self.weights(&l, temperature: temperature, topK: topK) }
+        let sum = p.reduce(0, +)
+        return raw.indices.map { TokenScore(token: tokenizer.display($0), logit: raw[$0], probability: p[$0] / sum) }
+    }
+
+    static func sample(_ logits: inout [Float], temperature: Float, topK: Int?, rng: inout RNG) -> Int {
+        if temperature <= 0 { return logits.enumerated().max { $0.element < $1.element }!.offset }
+        var p = weights(&logits, temperature: temperature, topK: topK)
+        let sum = p.reduce(0, +)
         let u = rng.uniform() * sum
         var acc: Float = 0
         for i in p.indices { acc += p[i]; if u < acc { return i } }

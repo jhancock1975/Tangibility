@@ -66,6 +66,7 @@ actor StudioActor {
     func select(_ id: String?) -> Snapshot { studio.select(id); return snapshot() }
     func toggle(_ id: String) -> Snapshot { studio.toggleExpanded(id); return snapshot() }
     func setMode(_ m: AppMode) -> Snapshot { studio.setMode(m); return snapshot() }
+    func setInside(_ on: Bool) -> Snapshot { studio.setInside(on); return snapshot() }
     func reset() -> Snapshot { studio.resetRun(); return snapshot() }
     func removeRun(_ id: String) -> Snapshot { studio.removeRun(id); return snapshot() }
     func setCorpus(_ text: String) -> Snapshot { studio.corpus = text; studio.resetRun(); return snapshot() }
@@ -108,7 +109,8 @@ actor StudioActor {
                 produced += 1
                 let g = studio.scene(time: clock())
                 mailbox.put(.init(token: f.tokens.last, finalText: nil, graph: g))
-                if delay > 0 { Thread.sleep(forTimeInterval: delay) }
+                var left = delay
+                while left > 0, !mailbox.stopped { Thread.sleep(forTimeInterval: min(left, 0.1)); left -= 0.1 }
                 return !mailbox.stopped
             }
             mailbox.put(.init(token: nil, finalText: full, graph: studio.scene(time: clock())))

@@ -53,7 +53,9 @@ targets:
         TARGETED_DEVICE_FAMILY: "1"
         SWIFT_DEFAULT_ACTOR_ISOLATION: MainActor
         GENERATE_INFOPLIST_FILE: YES
+        INFOPLIST_FILE: Config/Tangibility-Info.plist   # only the glasses scene; the rest is generated
         INFOPLIST_KEY_CFBundleDisplayName: Tangibility
+        INFOPLIST_KEY_NSCameraUsageDescription: "The camera shows your room so the model can stand in it. Nothing is recorded or sent anywhere."
         INFOPLIST_KEY_LSApplicationCategoryType: public.app-category.education
         INFOPLIST_KEY_UILaunchScreen_Generation: YES
         INFOPLIST_KEY_UIApplicationSceneManifest_Generation: YES

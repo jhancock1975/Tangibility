@@ -62,8 +62,8 @@ enum MeshBuilders {
         var d = MeshDescriptor(name: "quad")
         d.positions = MeshBuffers.Positions([[-0.5, -0.5, 0], [0.5, -0.5, 0], [0.5, 0.5, 0], [-0.5, 0.5, 0]])
         d.normals = MeshBuffers.Normals([[0, 0, 1], [0, 0, 1], [0, 0, 1], [0, 0, 1]])
-        // v = 0 at the top edge (row 0).
-        d.textureCoordinates = MeshBuffers.TextureCoordinates([[0, 1], [1, 1], [1, 0], [0, 0]])
+        // LowLevelTexture rows are not flipped on upload as images are, so row 0 is at v = 1: the top edge.
+        d.textureCoordinates = MeshBuffers.TextureCoordinates([[0, 0], [1, 0], [1, 1], [0, 1]])
         d.primitives = .triangles([0, 1, 2, 0, 2, 3])
         return try? MeshResource.generate(from: [d])
     }

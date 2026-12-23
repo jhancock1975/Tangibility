@@ -166,6 +166,7 @@ public final class Studio {
     // MARK: View
 
     public func setMode(_ m: AppMode) { view.mode = m }
+    public func setInside(_ on: Bool) { view.inside = on }
     public func select(_ id: String?) { view.selected = id }
     public func toggleExpanded(_ id: String) {
         if view.expanded.contains(id) { view.expanded.remove(id) } else { view.expanded.insert(id) }

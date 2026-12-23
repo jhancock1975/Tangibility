@@ -16,6 +16,7 @@
 		2FADA9D4099908A3D7330D3A /* MeshBuilders.swift in Sources */ = {isa = PBXBuildFile; fileRef = 564EC86B222DE827D7A34FA8 /* MeshBuilders.swift */; };
 		3245637144C5A7A0F5B44D1C /* KernelTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9979CDFD497E4558BA0CCF99 /* KernelTests.swift */; };
 		3850D95DB9566BBD7AD73D84 /* PostFX.swift in Sources */ = {isa = PBXBuildFile; fileRef = EBA05B5628BEDF3811B31AD1 /* PostFX.swift */; };
+		48F09B2E6B85E77A1D91A909 /* HallTour.swift in Sources */ = {isa = PBXBuildFile; fileRef = E88FE61D13312E8F404A7032 /* HallTour.swift */; };
 		4B6FE7C63CF04F7ED6D7C6D7 /* TangibilityApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9A77653B60FA89242ED03D37 /* TangibilityApp.swift */; };
 		4CF3555FC77848788297BA65 /* TangibilityStudio in Frameworks */ = {isa = PBXBuildFile; productRef = 92A5F62153284C9B75E486FE /* TangibilityStudio */; };
 		55C374EA9C49252AE0AC7DAD /* AccelerateKernels.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9C1D59C757936095283CB75F /* AccelerateKernels.swift */; };
@@ -26,12 +27,17 @@
 		6F3522957D640FF6FAE0A6F8 /* Materials.swift in Sources */ = {isa = PBXBuildFile; fileRef = D6DFC46B4A355E17FA9E6F55 /* Materials.swift */; };
 		72E255838F5FADAD5DB83AE4 /* Manual.swift in Sources */ = {isa = PBXBuildFile; fileRef = 6BAAF3D1019C05CFB2B457A1 /* Manual.swift */; };
 		755268FFC222330672E9136A /* Theme.swift in Sources */ = {isa = PBXBuildFile; fileRef = 18DD7A1A5D77E535FE4D7B19 /* Theme.swift */; };
+		772A8C4A23F19A755F575133 /* SceneRenderer+Room.swift in Sources */ = {isa = PBXBuildFile; fileRef = 77E8906CFFADD2746B0A383C /* SceneRenderer+Room.swift */; };
 		79D49C7D76619D8DB0499E88 /* Color.swift in Sources */ = {isa = PBXBuildFile; fileRef = DCC732528B6347664C6FF4C6 /* Color.swift */; };
+		7AFB1EDD864A572601B6A2BD /* RoomOverlay.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0010206127B5E47ED6E84FD1 /* RoomOverlay.swift */; };
 		7E89A257D1BAB6F47AB7517E /* DevScreen.swift in Sources */ = {isa = PBXBuildFile; fileRef = 128190B8D1D67CA598DD989F /* DevScreen.swift */; };
 		83D3AA1693FF27C411E63E06 /* TangibilityScene in Frameworks */ = {isa = PBXBuildFile; productRef = CAEEED7951103FD31FF0BA3D /* TangibilityScene */; };
 		8948691FF54CDC05F8DB01C5 /* ManualView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 23A8EC1AF6E9026B59A3A48A /* ManualView.swift */; };
 		93B9C3EE5B3C2C11C0BB9B8C /* PostFX.metal in Sources */ = {isa = PBXBuildFile; fileRef = E5914A7DDDF8A95FA4E6557F /* PostFX.metal */; };
+		A146AD559B2D0A3945B787CF /* RoomSession.swift in Sources */ = {isa = PBXBuildFile; fileRef = EC32708240AE964F7277816B /* RoomSession.swift */; };
+		A24F3667D2EE5841ECAEACAE /* Glasses.swift in Sources */ = {isa = PBXBuildFile; fileRef = FCCBF2244D6E1BEA7A807CFC /* Glasses.swift */; };
 		A7CFD057B808A3793C948CB5 /* SceneRenderer.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0AC34FB1072F6578071795AA /* SceneRenderer.swift */; };
+		A806AE4AB49F9AB47EA3F0C8 /* RoomTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 80BCAD6ED652EC1BB5D286EB /* RoomTests.swift */; };
 		B088EC46FD5C78514A9A7673 /* RootView.swift in Sources */ = {isa = PBXBuildFile; fileRef = AE7A35E1C662FCC0290402BA /* RootView.swift */; };
 		B82397E3BD61C1AB4173C54D /* Tips.swift in Sources */ = {isa = PBXBuildFile; fileRef = BDEB59CE26FA63E6ECF19C12 /* Tips.swift */; };
 		C090C9574FCD838F0068DA72 /* AppModelTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = DB17F1513F89F1D2C40AF774 /* AppModelTests.swift */; };
@@ -67,6 +73,7 @@
 /* End PBXContainerItemProxy section */
 
 /* Begin PBXFileReference section */
+		0010206127B5E47ED6E84FD1 /* RoomOverlay.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RoomOverlay.swift; sourceTree = "<group>"; };
 		01E20B88FB778E57D1A96A50 /* SceneContainer.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SceneContainer.swift; sourceTree = "<group>"; };
 		0705DC76B5289CF0E11273FF /* SceneStore.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SceneStore.swift; sourceTree = "<group>"; };
 		0AC34FB1072F6578071795AA /* SceneRenderer.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SceneRenderer.swift; sourceTree = "<group>"; };
@@ -81,7 +88,9 @@
 		58B647C57D884DE0B836683C /* ScreenshotTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ScreenshotTests.swift; sourceTree = "<group>"; };
 		6B456F20241E1CE168E7D175 /* RendererTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RendererTests.swift; sourceTree = "<group>"; };
 		6BAAF3D1019C05CFB2B457A1 /* Manual.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Manual.swift; sourceTree = "<group>"; };
+		77E8906CFFADD2746B0A383C /* SceneRenderer+Room.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "SceneRenderer+Room.swift"; sourceTree = "<group>"; };
 		7FB69D92838B750756029507 /* SkyEnvironment.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SkyEnvironment.swift; sourceTree = "<group>"; };
+		80BCAD6ED652EC1BB5D286EB /* RoomTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RoomTests.swift; sourceTree = "<group>"; };
 		82763C8C0C001DE9FB892F61 /* FlyCamera.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FlyCamera.swift; sourceTree = "<group>"; };
 		84868632FBC0A2C75AC8B8FB /* Textures.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Textures.swift; sourceTree = "<group>"; };
 		8CE84A929E5594728B5CB972 /* content */ = {isa = PBXFileReference; lastKnownFileType = folder; name = content; path = ../content; sourceTree = SOURCE_ROOT; };
@@ -101,10 +110,13 @@
 		DCC732528B6347664C6FF4C6 /* Color.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Color.swift; sourceTree = "<group>"; };
 		DDA2A5B2E5A261E5F955A4AE /* Guide.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Guide.swift; sourceTree = "<group>"; };
 		E5914A7DDDF8A95FA4E6557F /* PostFX.metal */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.metal; path = PostFX.metal; sourceTree = "<group>"; };
+		E88FE61D13312E8F404A7032 /* HallTour.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HallTour.swift; sourceTree = "<group>"; };
 		EBA05B5628BEDF3811B31AD1 /* PostFX.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PostFX.swift; sourceTree = "<group>"; };
+		EC32708240AE964F7277816B /* RoomSession.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RoomSession.swift; sourceTree = "<group>"; };
 		ECDE4A1566F8DED34322C199 /* PulsePath.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PulsePath.swift; sourceTree = "<group>"; };
 		EE5B57B19AFA0292FBDD5BF8 /* StudioActor.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = StudioActor.swift; sourceTree = "<group>"; };
 		F555CD3C3BBEAA95E9471014 /* DemoPlayer.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DemoPlayer.swift; sourceTree = "<group>"; };
+		FCCBF2244D6E1BEA7A807CFC /* Glasses.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Glasses.swift; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
 /* Begin PBXFrameworksBuildPhase section */
@@ -139,6 +151,7 @@
 				AB9292DB9BFA0B46DBAFBDEF /* Engine */,
 				3E7145933490DAFAEA832F06 /* Guide */,
 				805EF418C05C0E287E934696 /* Renderer */,
+				BA8CB86AE4A007A7691DEB3F /* Room */,
 				E53AE5E38B6A7AC0AAC19874 /* UI */,
 			);
 			path = Tangibility;
@@ -158,6 +171,7 @@
 			children = (
 				F555CD3C3BBEAA95E9471014 /* DemoPlayer.swift */,
 				DDA2A5B2E5A261E5F955A4AE /* Guide.swift */,
+				E88FE61D13312E8F404A7032 /* HallTour.swift */,
 				6BAAF3D1019C05CFB2B457A1 /* Manual.swift */,
 				23A8EC1AF6E9026B59A3A48A /* ManualView.swift */,
 				BDEB59CE26FA63E6ECF19C12 /* Tips.swift */,
@@ -191,6 +205,7 @@
 				C29179D1845D01B5DC8CAFEF /* GuideTests.swift */,
 				9979CDFD497E4558BA0CCF99 /* KernelTests.swift */,
 				6B456F20241E1CE168E7D175 /* RendererTests.swift */,
+				80BCAD6ED652EC1BB5D286EB /* RoomTests.swift */,
 			);
 			path = TangibilityTests;
 			sourceTree = "<group>";
@@ -234,6 +249,17 @@
 				EE5B57B19AFA0292FBDD5BF8 /* StudioActor.swift */,
 			);
 			path = Engine;
+			sourceTree = "<group>";
+		};
+		BA8CB86AE4A007A7691DEB3F /* Room */ = {
+			isa = PBXGroup;
+			children = (
+				FCCBF2244D6E1BEA7A807CFC /* Glasses.swift */,
+				0010206127B5E47ED6E84FD1 /* RoomOverlay.swift */,
+				EC32708240AE964F7277816B /* RoomSession.swift */,
+				77E8906CFFADD2746B0A383C /* SceneRenderer+Room.swift */,
+			);
+			path = Room;
 			sourceTree = "<group>";
 		};
 		BEF499BEB609664B30745F68 /* Products */ = {
@@ -406,7 +432,9 @@
 				D2633FFADB9C70B1992E86A4 /* DemoPlayer.swift in Sources */,
 				7E89A257D1BAB6F47AB7517E /* DevScreen.swift in Sources */,
 				F8F9B3C5D69C7A7C62761E53 /* FlyCamera.swift in Sources */,
+				A24F3667D2EE5841ECAEACAE /* Glasses.swift in Sources */,
 				012BDA45AF11FFEB8005D551 /* Guide.swift in Sources */,
+				48F09B2E6B85E77A1D91A909 /* HallTour.swift in Sources */,
 				72E255838F5FADAD5DB83AE4 /* Manual.swift in Sources */,
 				8948691FF54CDC05F8DB01C5 /* ManualView.swift in Sources */,
 				6F3522957D640FF6FAE0A6F8 /* Materials.swift in Sources */,
@@ -415,8 +443,11 @@
 				93B9C3EE5B3C2C11C0BB9B8C /* PostFX.metal in Sources */,
 				3850D95DB9566BBD7AD73D84 /* PostFX.swift in Sources */,
 				C7F368DA33A218CD5BA30EEF /* PulsePath.swift in Sources */,
+				7AFB1EDD864A572601B6A2BD /* RoomOverlay.swift in Sources */,
+				A146AD559B2D0A3945B787CF /* RoomSession.swift in Sources */,
 				B088EC46FD5C78514A9A7673 /* RootView.swift in Sources */,
 				6A7F60800AB77A2AE7739D40 /* SceneContainer.swift in Sources */,
+				772A8C4A23F19A755F575133 /* SceneRenderer+Room.swift in Sources */,
 				A7CFD057B808A3793C948CB5 /* SceneRenderer.swift in Sources */,
 				2F37E77E67715731F57F967D /* SceneStore.swift in Sources */,
 				56A674F39A318E4102AE22CC /* SheetView.swift in Sources */,
@@ -437,6 +468,7 @@
 				5F23F96D1014207AC49D51AE /* GuideTests.swift in Sources */,
 				3245637144C5A7A0F5B44D1C /* KernelTests.swift in Sources */,
 				DE0E6B0CA54070D1B02C2D50 /* RendererTests.swift in Sources */,
+				A806AE4AB49F9AB47EA3F0C8 /* RoomTests.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -472,9 +504,11 @@
 				CODE_SIGN_IDENTITY = "iPhone Developer";
 				CODE_SIGN_STYLE = Automatic;
 				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_FILE = "Config/Tangibility-Info.plist";
 				INFOPLIST_KEY_CFBundleDisplayName = Tangibility;
 				INFOPLIST_KEY_ITSAppUsesNonExemptEncryption = NO;
 				INFOPLIST_KEY_LSApplicationCategoryType = "public.app-category.education";
+				INFOPLIST_KEY_NSCameraUsageDescription = "The camera shows your room so the model can stand in it. Nothing is recorded or sent anywhere.";
 				INFOPLIST_KEY_UIApplicationSceneManifest_Generation = YES;
 				INFOPLIST_KEY_UILaunchScreen_Generation = YES;
 				INFOPLIST_KEY_UISupportedInterfaceOrientations_iPhone = "UIInterfaceOrientationPortrait UIInterfaceOrientationLandscapeLeft UIInterfaceOrientationLandscapeRight";
@@ -592,9 +626,11 @@
 				CODE_SIGN_IDENTITY = "iPhone Developer";
 				CODE_SIGN_STYLE = Automatic;
 				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_FILE = "Config/Tangibility-Info.plist";
 				INFOPLIST_KEY_CFBundleDisplayName = Tangibility;
 				INFOPLIST_KEY_ITSAppUsesNonExemptEncryption = NO;
 				INFOPLIST_KEY_LSApplicationCategoryType = "public.app-category.education";
+				INFOPLIST_KEY_NSCameraUsageDescription = "The camera shows your room so the model can stand in it. Nothing is recorded or sent anywhere.";
 				INFOPLIST_KEY_UIApplicationSceneManifest_Generation = YES;
 				INFOPLIST_KEY_UILaunchScreen_Generation = YES;
 				INFOPLIST_KEY_UISupportedInterfaceOrientations_iPhone = "UIInterfaceOrientationPortrait UIInterfaceOrientationLandscapeLeft UIInterfaceOrientationLandscapeRight";
@@ -617,9 +653,11 @@
 				CODE_SIGN_IDENTITY = "iPhone Developer";
 				CODE_SIGN_STYLE = Automatic;
 				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_FILE = "Config/Tangibility-Info.plist";
 				INFOPLIST_KEY_CFBundleDisplayName = Tangibility;
 				INFOPLIST_KEY_ITSAppUsesNonExemptEncryption = NO;
 				INFOPLIST_KEY_LSApplicationCategoryType = "public.app-category.education";
+				INFOPLIST_KEY_NSCameraUsageDescription = "The camera shows your room so the model can stand in it. Nothing is recorded or sent anywhere.";
 				INFOPLIST_KEY_UIApplicationSceneManifest_Generation = YES;
 				INFOPLIST_KEY_UILaunchScreen_Generation = YES;
 				INFOPLIST_KEY_UISupportedInterfaceOrientations_iPhone = "UIInterfaceOrientationPortrait UIInterfaceOrientationLandscapeLeft UIInterfaceOrientationLandscapeRight";

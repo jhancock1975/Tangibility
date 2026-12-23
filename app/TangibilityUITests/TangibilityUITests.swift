@@ -107,6 +107,78 @@ final class TangibilityUITests: XCTestCase {
         XCTAssertTrue(heading.waitForExistence(timeout: 15), app.debugDescription)
     }
 
+    @MainActor func testRoomTrainsMovesAndLeavesToTheEditor() {
+        let app = launch(["--template", "--room"])
+        XCTAssertTrue(app.buttons["roomNext"].waitForExistence(timeout: 30))
+        XCTAssertFalse(app.buttons["trainButton"].exists)
+        // The hall is already learning when you arrive.
+        XCTAssertTrue(app.staticTexts["roomLoss"].waitForExistence(timeout: 20))
+        XCTAssertTrue(app.buttons["roomNext"].label.contains("Look-up table"))
+        app.buttons["roomNext"].tap()
+        let after = NSPredicate(format: "label CONTAINS 'Text as numbers'")
+        expectation(for: after, evaluatedWith: app.buttons["roomNext"]); waitForExpectations(timeout: 10)
+        XCTAssertTrue(app.staticTexts["roomCaption"].exists)
+        app.buttons["roomBack"].tap()
+        app.buttons["roomWrite"].tap()
+        expectation(for: NSPredicate(format: "label == 'Writing'"), evaluatedWith: app.staticTexts["roomLoss"]); waitForExpectations(timeout: 15)
+        app.buttons["roomWrite"].tap()
+        expectation(for: NSPredicate(format: "label == 'Write'"), evaluatedWith: app.buttons["roomWrite"]); waitForExpectations(timeout: 10)
+        app.buttons["roomTrain"].tap()
+        for _ in 0..<2 {     // leave while training, come back, leave again
+            app.buttons["roomExit"].tap()
+            XCTAssertTrue(app.buttons["pauseButton"].waitForExistence(timeout: 10))
+            XCTAssertTrue(app.buttons["Inspect"].waitForExistence(timeout: 10), "the editing sheet comes back")
+            XCTAssertTrue(app.buttons["vp-Overview"].exists)
+            app.buttons["roomButton"].tap()
+            XCTAssertTrue(app.buttons["roomExit"].waitForExistence(timeout: 10))
+        }
+        app.buttons["roomTrain"].tap()
+        app.buttons["roomExit"].tap()
+        XCTAssertTrue(app.buttons["trainButton"].waitForExistence(timeout: 10), "pausing in the room carries over")
+    }
+
+    @MainActor func testRoomStickAndReset() {
+        let app = launch(["--template", "--room"])
+        let next = app.buttons["roomNext"]
+        XCTAssertTrue(next.waitForExistence(timeout: 30))
+        XCTAssertTrue(next.label.contains("Look-up table"))
+        let stick = app.descendants(matching: .any)["roomStick"].firstMatch
+        let c = stick.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.5))
+        c.press(forDuration: 0.1, thenDragTo: c.withOffset(CGVector(dx: 0, dy: -60)), withVelocity: .fast, thenHoldForDuration: 3)
+        expectation(for: NSPredicate(format: "NOT label CONTAINS 'Look-up table'"), evaluatedWith: next); waitForExpectations(timeout: 5)
+        app.buttons["roomPosition"].tap()
+        app.buttons["Back to the start"].tap()
+        expectation(for: NSPredicate(format: "label CONTAINS 'Look-up table'"), evaluatedWith: next); waitForExpectations(timeout: 5)
+        app.buttons["roomTurnRight"].press(forDuration: 2.3)      // about 180 degrees: the text wall
+        let title = app.staticTexts["roomCaptionTitle"]
+        expectation(for: NSPredicate(format: "label == 'The text it is reading'"), evaluatedWith: title); waitForExpectations(timeout: 5)
+    }
+
+    @MainActor func testRoomTour() {
+        let app = launch(["--template", "--room", "--mute-demo"])
+        XCTAssertTrue(app.buttons["roomTour"].waitForExistence(timeout: 30))
+        app.buttons["roomTour"].tap()
+        let title = app.staticTexts["roomCaptionTitle"]
+        expectation(for: NSPredicate(format: "label == 'Tour · 1 of 13'"), evaluatedWith: title); waitForExpectations(timeout: 5)
+        app.buttons["tourNext"].tap()
+        XCTAssertTrue(app.staticTexts["roomHint"].waitForExistence(timeout: 5))
+        XCTAssertEqual(app.staticTexts["roomHint"].label, "Turn around")
+        app.buttons["tourPause"].tap()
+        for _ in 0..<10 { app.buttons["tourNext"].tap() }
+        expectation(for: NSPredicate(format: "label == 'Writing'"), evaluatedWith: app.staticTexts["roomLoss"]); waitForExpectations(timeout: 20)
+        app.buttons["tourStop"].tap()
+        XCTAssertTrue(app.buttons["roomNext"].waitForExistence(timeout: 5) || app.buttons["roomBack"].exists)
+        expectation(for: NSPredicate(format: "label == 'Write'"), evaluatedWith: app.buttons["roomWrite"]); waitForExpectations(timeout: 10)
+    }
+
+    /// The viewpoint buttons used to vanish on every training update that carried no scene.
+    @MainActor func testViewpointButtonsDoNotFlashWhileTraining() {
+        let app = launch(["--template", "--train"])
+        let b = app.buttons["vp-Overview"]
+        XCTAssertTrue(b.waitForExistence(timeout: 30))
+        for _ in 0..<25 { XCTAssertTrue(b.exists) }
+    }
+
     @MainActor func testTrainingDemoShowsCaptionAndStepsRise() {
         let app = launch(["--template", "--mute-demo"])
         let demo = app.buttons["demoButton"]

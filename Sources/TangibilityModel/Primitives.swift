@@ -76,6 +76,12 @@ public struct Primitive: Codable, Hashable, Sendable, Identifiable {
     }
 }
 
+/// While a pulse is inside primitive `at`, every primitive in `ids` is lit.
+public struct PulseLight: Codable, Hashable, Sendable {
+    public var at: String, ids: [String]
+    public init(at: String, ids: [String]) { self.at = at; self.ids = ids }
+}
+
 /// Moving light pulses (tokens flowing). Renderers animate them along `path`
 /// over `duration` seconds starting at `startTime` (scene clock).
 public struct Pulse: Codable, Hashable, Sendable, Identifiable {
@@ -86,6 +92,10 @@ public struct Pulse: Codable, Hashable, Sendable, Identifiable {
     public var startTime: Double
     public var duration: Double
     public var text: String?
+    /// Seconds between repeats when the renderer loops pulses. Nil: one second after it arrives.
+    public var period: Double?
+    /// Primitives that stay dark until this pulse reaches them.
+    public var lights: [PulseLight]?
     public init(id: String, path: [Vec3], color: RGBA, size: Float,
                 startTime: Double, duration: Double, text: String? = nil) {
         self.id = id; self.path = path; self.color = color; self.size = size
@@ -102,11 +112,24 @@ public struct Viewpoint: Codable, Hashable, Sendable {
     }
 }
 
+/// A part of the hall a person can look at, and what to tell them about it.
+public struct HallPanel: Codable, Hashable, Sendable, Identifiable {
+    public var id: String, title: String, body: String
+    public var min: Vec3, max: Vec3
+    public init(id: String, title: String, body: String, min: Vec3, max: Vec3) {
+        self.id = id; self.title = title; self.body = body; self.min = min; self.max = max
+    }
+}
+
 public struct SceneGraph: Codable, Hashable, Sendable {
     public var primitives: [Primitive]
     public var pulses: [Pulse]
     /// Number keys 1-9 / quick-jump buttons.
     public var viewpoints: [Viewpoint]
+    /// Places to stand inside the model, input to output. Only the inside view has them.
+    public var standpoints: [Viewpoint]
+    /// What there is to look at in there, with captions.
+    public var panels: [HallPanel] = []
     public var boundsMin: Vec3
     public var boundsMax: Vec3
     /// Sun direction (toward the sun) and warm haze color, so both renderers light alike.
@@ -115,10 +138,12 @@ public struct SceneGraph: Codable, Hashable, Sendable {
     public init(primitives: [Primitive], pulses: [Pulse], viewpoints: [Viewpoint],
                 boundsMin: Vec3, boundsMax: Vec3,
                 sunDirection: Vec3 = Vec3(-0.4, 0.35, -0.85),
-                hazeColor: RGBA = RGBA(1.0, 0.82, 0.62)) {
+                hazeColor: RGBA = RGBA(1.0, 0.82, 0.62),
+                standpoints: [Viewpoint] = []) {
         self.primitives = primitives; self.pulses = pulses; self.viewpoints = viewpoints
         self.boundsMin = boundsMin; self.boundsMax = boundsMax
         self.sunDirection = sunDirection; self.hazeColor = hazeColor
+        self.standpoints = standpoints
     }
 }
 
@@ -136,6 +161,8 @@ public struct ViewState: Codable, Hashable, Sendable {
     public var selected: String?
     /// Scene clock in seconds; pulses are scheduled relative to it.
     public var time: Double
+    /// Lay the model out as a life-size hall to stand in (room mode) instead of the city.
+    public var inside = false
     public init(mode: AppMode = .architecture, expanded: Set<String> = [],
                 selected: String? = nil, time: Double = 0) {
         self.mode = mode; self.expanded = expanded; self.selected = selected; self.time = time

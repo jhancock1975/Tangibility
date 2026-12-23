@@ -19,6 +19,14 @@ public struct TokenGuess: Codable, Hashable, Sendable {
     public init(token: String, probability: Float) { self.token = token; self.probability = probability }
 }
 
+/// One character's raw score (logit) and the chance it became.
+public struct TokenScore: Codable, Hashable, Sendable {
+    public var token: String
+    public var logit: Float
+    public var probability: Float
+    public init(token: String, logit: Float, probability: Float) { self.token = token; self.logit = logit; self.probability = probability }
+}
+
 public struct Frame: Codable, Hashable, Sendable {
     public enum Phase: String, Codable, Sendable { case training, inference }
     public var phase: Phase
@@ -39,6 +47,11 @@ public struct Frame: Codable, Hashable, Sendable {
     public var attention: [String: [Matrix]]
     /// Top next-token guesses per position (at most 5 each).
     public var predictions: [[TokenGuess]]
+    /// Every character in the vocabulary, in a fixed order, scored as what comes after the last token read.
+    /// In inference the chances are the ones the pick was drawn from (temperature and top-k applied).
+    public var nextScores: [TokenScore]?
+    /// The token embedding table itself: one row per character, in `nextScores` order (width downsampled).
+    public var embeddingTable: Matrix?
     /// L2 norm of the gradient of each parameter-owning component (training only).
     public var gradNorms: [String: Float]
 

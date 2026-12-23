@@ -22,6 +22,26 @@ nonisolated struct Guide: Sendable {
         var hold: Double
     }
 
+    /// The guided tour of the hall. See content/README.md.
+    struct HallTour: Decodable, Sendable { var title: String; var steps: [HallStep] }
+    struct HallStep: Decodable, Sendable, Equatable {
+        var say: String
+        var stop: String
+        var look: String?
+        var action: String?
+        var hold: Double
+        private enum Keys: String, CodingKey { case say, stop, look, action, hold }
+        init(from decoder: Decoder) throws {
+            let c = try decoder.container(keyedBy: Keys.self)
+            say = try c.decode(String.self, forKey: .say)
+            stop = try c.decode(String.self, forKey: .stop)
+            look = try? c.decodeIfPresent(String.self, forKey: .look)
+            action = try? c.decodeIfPresent(String.self, forKey: .action)
+            hold = (try? c.decodeIfPresent(Double.self, forKey: .hold)) ?? 0.6
+        }
+    }
+
+    var hallTour: HallTour?
     var tips: [String: Tip] = [:]
     var demos: [String: Demo] = [:]
 
@@ -88,7 +108,7 @@ nonisolated enum JSONValue: Codable, Sendable, Equatable {
 }
 
 extension Guide: Decodable {
-    private enum Keys: String, CodingKey { case tips, demos }
+    private enum Keys: String, CodingKey { case tips, demos, hallTour }
 
     init(from decoder: Decoder) throws {
         let c = try decoder.container(keyedBy: Keys.self)
@@ -96,6 +116,7 @@ extension Guide: Decodable {
         tips = t.compactMapValues(\.value)
         let d = (try? c.decodeIfPresent([String: Lossy<Demo>].self, forKey: .demos)) ?? [:]
         demos = d.compactMapValues(\.value)
+        hallTour = try? c.decodeIfPresent(HallTour.self, forKey: .hallTour)
     }
 }
 

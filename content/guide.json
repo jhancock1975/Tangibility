@@ -584,5 +584,84 @@
         }
       ]
     }
+  },
+  "hallTour": {
+    "title": "Guided tour",
+    "steps": [
+      {
+        "stop": "Input",
+        "say": "You are standing inside a small language model. It has one job: read some text, and guess the next character. Let's follow the text from one end to the other."
+      },
+      {
+        "stop": "Input",
+        "look": "input",
+        "say": "This is what it is reading: a few lines of Shakespeare, one character on each tile. Watch the letters leave the wall one after another.",
+        "hold": 3
+      },
+      {
+        "stop": "Look-up table",
+        "look": "table.l",
+        "say": "A model can only work with numbers. So each letter flies to its own row in this table. The row lights up, and the letter takes a copy of its numbers.",
+        "hold": 4
+      },
+      {
+        "stop": "Text as numbers",
+        "look": "wte",
+        "say": "Here are the copies, side by side. Each column is one letter of the text. Gold numbers are positive, and blue numbers are negative.",
+        "hold": 2
+      },
+      {
+        "stop": "Text as numbers",
+        "look": "wpe",
+        "say": "This wall holds where each letter sits: first, second, third, and so on. Adding the two together tells the model which letter it is and where it is.",
+        "hold": 1
+      },
+      {
+        "stop": "Block 1 attention",
+        "look": "stream",
+        "say": "Look up. The bright tube is the main line. Everything the model knows about the text travels along it, and every block adds something."
+      },
+      {
+        "stop": "Block 1 attention",
+        "look": "h.0.attn.head.0",
+        "say": "This is attention. Each row is a letter, and the bright squares are the earlier letters it is looking back at. The dark corner is the future, which it is not allowed to see.",
+        "hold": 3
+      },
+      {
+        "stop": "Block 1 neurons",
+        "look": "h.0.mlp",
+        "say": "Next, the neurons. They take what attention gathered and work on one letter at a time. Bigger dots are firing harder.",
+        "hold": 2
+      },
+      {
+        "stop": "Block 1 neurons",
+        "look": "h.0",
+        "say": "And this is the result of the block. It goes back on the main line, and the next block does the same thing again with better notes. We'll walk past the rest."
+      },
+      {
+        "stop": "Scores",
+        "look": "scores.l",
+        "say": "This is the way out. Every character the model knows has its own row, with a score for how well it would fit next. These scores are called logits.",
+        "hold": 3
+      },
+      {
+        "stop": "Chances",
+        "look": "chances.l",
+        "say": "The same rows again, but now the scores have become chances that add up to one hundred percent. A few characters take most of it. Follow their lines to the end wall.",
+        "hold": 3
+      },
+      {
+        "stop": "The pick",
+        "look": "output",
+        "action": "write",
+        "say": "Now it is writing. It picks one character using those chances. The character flies back to the first wall and joins the text, and the whole thing runs again for the next one.",
+        "hold": 9
+      },
+      {
+        "stop": "The pick",
+        "action": "learn",
+        "say": "That is all a language model does, one character at a time. It has gone back to practising. Give it a few minutes, then tap Write and see how much better it gets."
+      }
+    ]
   }
 }

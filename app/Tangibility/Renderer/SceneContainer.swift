@@ -11,6 +11,8 @@ struct SceneContainer: UIViewRepresentable {
     func makeUIView(context: Context) -> ARView {
         let v = renderer.arView
         let c = context.coordinator
+        // The city's view outlives this container; drop the gestures of the last one.
+        for g in v.gestureRecognizers ?? [] where g.name == "scene" { v.removeGestureRecognizer(g) }
         let orbit = UIPanGestureRecognizer(target: c, action: #selector(Coordinator.orbit(_:)))
         orbit.minimumNumberOfTouches = 1; orbit.maximumNumberOfTouches = 1
         let pan = UIPanGestureRecognizer(target: c, action: #selector(Coordinator.pan(_:)))
@@ -20,7 +22,7 @@ struct SceneContainer: UIViewRepresentable {
         dbl.numberOfTapsRequired = 2
         let tap = UITapGestureRecognizer(target: c, action: #selector(Coordinator.tap(_:)))
         tap.require(toFail: dbl)
-        for g in [orbit, pan, pinch, dbl, tap] as [UIGestureRecognizer] { g.delegate = c; v.addGestureRecognizer(g) }
+        for g in [orbit, pan, pinch, dbl, tap] as [UIGestureRecognizer] { g.name = "scene"; g.delegate = c; v.addGestureRecognizer(g) }
         v.isAccessibilityElement = true
         v.accessibilityIdentifier = "scene"
         v.accessibilityLabel = "3D transformer scene"
@@ -36,15 +38,18 @@ struct SceneContainer: UIViewRepresentable {
         @objc func orbit(_ g: UIPanGestureRecognizer) {
             if g.state == .began { r.onTouch?() }
             let t = g.translation(in: g.view); g.setTranslation(.zero, in: g.view)
+            if r.inRoom { return }   // the model stays put; you move
             r.camera.orbit(dx: Float(t.x), dy: Float(t.y)); r.camera.apply(to: r.cameraEntity)
         }
         @objc func pan(_ g: UIPanGestureRecognizer) {
             if g.state == .began { r.onTouch?() }
             let t = g.translation(in: g.view); g.setTranslation(.zero, in: g.view)
+            if r.inRoom { return }   // the model stays put; you move
             r.camera.pan(dx: Float(t.x), dy: Float(t.y)); r.camera.apply(to: r.cameraEntity)
         }
         @objc func pinch(_ g: UIPinchGestureRecognizer) {
             if g.state == .began { r.onTouch?() }
+            if r.inRoom { return }
             r.camera.dolly(scale: Float(g.scale)); g.scale = 1; r.camera.apply(to: r.cameraEntity)
         }
         @objc func tap(_ g: UITapGestureRecognizer) {

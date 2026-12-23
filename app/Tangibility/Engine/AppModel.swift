@@ -1,6 +1,8 @@
 import SwiftUI
 import Observation
 import QuartzCore
+import UIKit
+import simd
 import TangibilityEngine
 import TangibilityModel
 import TangibilityScene
@@ -14,7 +16,10 @@ enum SheetTab: String, CaseIterable, Identifiable {
 /// Thin main-actor shell over `StudioActor`: sends intents, shows snapshots, feeds the renderer.
 @Observable
 final class AppModel {
+    static let shared = AppModel()
     let renderer = SceneRenderer()
+    /// Exists only while in the room, once the camera may be used.
+    private(set) var roomRenderer: SceneRenderer?
     private(set) var actor: StudioActor
     private let kernels: any Kernels
 
@@ -26,6 +31,22 @@ final class AppModel {
     var showSettings = false
     var corpusText: String
     var usingCustomCorpus: Bool
+
+    // room mode
+    private(set) var inRoom = false
+    /// Kept here because most training snapshots carry no graph; reading them off `snap` made the buttons flash.
+    private(set) var viewpoints: [Viewpoint] = []
+    private(set) var spots: [String] = []
+    private(set) var roomFocus: RoomFocus?
+    private(set) var roomStatus: RoomStatus = .starting
+    private(set) var turnHint: TurnHint?
+    let glasses = GlassesLink()
+    /// Renderers for the glasses: none, one, or left and right.
+    private(set) var glassesEyes: [SceneRenderer] = []
+    @ObservationIgnored lazy var tour = HallTour(model: self)
+    static let roomArgument = ProcessInfo.processInfo.arguments.contains("--room")
+    /// The simulator has no camera; --room stands in it with a fixed pose instead.
+    var roomAvailable: Bool { RoomSession.isSupported || Self.roomArgument }
 
     // inference
     var prompt = "ROMEO:\n"
@@ -46,6 +67,7 @@ final class AppModel {
     @ObservationIgnored lazy var demo = DemoPlayer(model: self)
     static let easyKey = "easyMode"
 
+    @ObservationIgnored private var hall: SceneGraph?
     private var trainTask: Task<Void, Never>?
     private var lastSavedSpec: ModelSpec?
 
@@ -61,9 +83,14 @@ final class AppModel {
         showTemplatePicker = saved == nil
         actor = StudioActor(corpus: corpus, kernels: kernels, spec: saved)
         renderer.onTap = { [weak self] h in self?.pick(h, fly: false) }
+        glasses.onChange = { [weak self] in self?.updateGlasses() }
         renderer.onTouch = { [weak self] in self?.demo.touched() }
         renderer.onDoubleTap = { [weak self] h in self?.pick(h, fly: true) }
-        Task { await refresh(); await launchScript(args) }
+        Task {
+            await refresh()
+            await launchScript(args)
+            if !showTemplatePicker { enterRoom() }   // standing in the model is the way in
+        }
     }
 
     /// Debug/screenshot helpers: --template --train --expand=a,b --select=id --tab=Runs --focus=id
@@ -97,10 +124,19 @@ final class AppModel {
     // MARK: publishing
 
     private func publish(_ s: Snapshot) {
-        if let g = s.graph { renderer.apply(g) }
+        if let g = s.graph {
+            draw(g)
+            if !g.standpoints.isEmpty { spots = g.standpoints.map(\.name) }
+            if !g.viewpoints.isEmpty, g.viewpoints != viewpoints { viewpoints = g.viewpoints }
+        }
         snap = s
         if let e = s.error { editError = e } else if s.graph != nil || !isTraining { editError = nil }
         if s.spec != lastSavedSpec { lastSavedSpec = s.spec; Persistence.save(spec: s.spec) }
+    }
+
+    /// The hall and the city are different scenes in different views.
+    private func draw(_ g: SceneGraph) {
+        if g.standpoints.isEmpty { renderer.apply(g) } else { hall = g; roomRenderer?.apply(g); for e in glassesEyes { e.apply(g) } }
     }
 
     func refresh() async {
@@ -119,6 +155,86 @@ final class AppModel {
         publish(await actor.loadTemplate(id))
         showTemplatePicker = false
         if let vp = snap?.graph?.viewpoints.first { renderer.flyTo(vp) }
+        enterRoom()
+    }
+
+    // MARK: room mode
+
+    func enterRoom() {
+        guard roomAvailable, !inRoom else { return }
+        stopGenerating()
+        inRoom = true
+        roomStatus = .starting
+        UIApplication.shared.isIdleTimerDisabled = true
+        Task {
+            publish(await actor.setInside(true))
+            // An untrained model has nothing to show on the walls yet, so let it start learning.
+            if (status?.step ?? 0) == 0 { startTraining() }
+            guard inRoom else { return }
+            if !RoomSession.isSupported { openRoom(.simulated); applySimulatedPose(); return }
+            guard await RoomSession.requestCamera() else { roomStatus = .cameraDenied; return }
+            if inRoom { openRoom(.camera) }
+        }
+    }
+
+    private func openRoom(_ kind: SceneRenderer.RoomKind) {
+        let r = SceneRenderer(room: kind)
+        r.onRoomStatus = { [weak self] s in self?.roomStatus = s }
+        r.onRoomFocus = { [weak self] f in self?.roomFocus = f }
+        #if DEBUG
+        r.onFrameStats = { [weak self, weak r] _ in r?.followerFPS = self?.glassesEyes.map(\.fps) ?? [] }
+        #endif
+        r.onTurnHint = { [weak self] h in self?.turnHint = h }
+        r.onTap = { [weak self] h in
+            guard let self else { return }
+            guard !self.isGenerating else { return }
+            Task { self.publish(await self.actor.select(h.componentID)) }
+        }
+        r.loopPulses = !isGenerating
+        if let hall { r.apply(hall) }
+        roomRenderer = r
+        updateGlasses()
+    }
+
+    /// Half the usual distance between a person's eyes.
+    static let halfEyeGap: Float = 0.0315
+
+    private func updateGlasses() {
+        for e in glassesEyes { e.shutDown() }
+        glassesEyes = []
+        roomRenderer?.setGlasses(glasses.isConnected)
+        guard glasses.isConnected, let r = roomRenderer else { return }
+        glassesEyes = (glasses.stereo ? [-Self.halfEyeGap, Self.halfEyeGap] : [0]).map { SceneRenderer(following: r, eyeOffset: $0) }
+    }
+
+    func exitRoom() {
+        tour.stop()
+        stopGenerating()
+        inRoom = false
+        UIApplication.shared.isIdleTimerDisabled = false
+        roomRenderer?.leaveRoom()
+        roomRenderer = nil
+        updateGlasses()
+        roomFocus = nil
+        turnHint = nil
+        hall = nil
+        Task { publish(await actor.setInside(false)) }
+    }
+
+    /// --room-yaw=90 turns the simulated phone right by that many degrees after the model is placed;
+    /// --room-spot=Input picks where to stand.
+    private func applySimulatedPose() {
+        func val(_ k: String) -> String? {
+            ProcessInfo.processInfo.arguments.first { $0.hasPrefix(k + "=") }.map { String($0.dropFirst(k.count + 1)) }
+        }
+        Task {
+            while roomRenderer?.room?.placement == nil { guard inRoom else { return }; try? await Task.sleep(for: .milliseconds(50)) }
+            if ProcessInfo.processInfo.arguments.contains("--room-write") { try? await Task.sleep(for: .seconds(2)); generate() }
+            if let n = val("--room-tour").flatMap(Int.init) { tour.start(at: n) }
+            if let s = val("--room-spot") { roomRenderer?.stand(at: s) }
+            guard let deg = val("--room-yaw").flatMap(Float.init) else { return }
+            roomRenderer?.room?.session.simulatedPose = simd_float4x4(simd_quatf(angle: -deg * .pi / 180, axis: [0, 1, 0]))
+        }
     }
 
     func edit(_ e: SpecEdit) { Task { await editAsync(e) } }
@@ -170,7 +286,7 @@ final class AppModel {
     }
 
     func flyTo(_ id: String) { renderer.flyTo(componentID: id) }
-    func fly(to v: Viewpoint) { renderer.flyTo(v) }
+    func fly(to v: Viewpoint) { if let r = roomRenderer { r.stand(at: v.name) } else { renderer.flyTo(v) } }
 
     // MARK: training
 
@@ -179,6 +295,7 @@ final class AppModel {
         isTraining = true
         editError = nil
         renderer.loopPulses = true
+        roomRenderer?.loopPulses = true
         trainTask = Task { [weak self] in
             guard let self else { return }
             _ = await actor.setMode(.training)
@@ -222,9 +339,12 @@ final class AppModel {
         streamed = []
         streamedPrompt = prompt
         renderer.loopPulses = false
+        roomRenderer?.loopPulses = false
         let box = InferenceMailbox()
         mailbox = box
-        let r = renderer
+        let r = roomRenderer ?? renderer
+        // In the hall each letter has to fly back to the start and through again before the next.
+        let delay = roomRenderer == nil ? 0.45 : 5.8
         let prompt = self.prompt, temp = Float(temperature)
         let t0 = r.clock, w0 = Date()
         let clock: @Sendable () -> Double = { t0 + Date().timeIntervalSince(w0) }
@@ -236,16 +356,16 @@ final class AppModel {
                     guard let self else { return }
                     for item in box.takeAll() {
                         if let t = item.token { streamed.append(Self.undisplay(t)) }
-                        renderer.apply(item.graph)
+                        draw(item.graph)
                     }
                     if box.isFinished { break }
                     try? await Task.sleep(for: .milliseconds(60))
                 }
             }
-            let s = await actor.generate(prompt: prompt, maxNewTokens: maxNewTokens, temperature: temp, delay: 0.45,
+            let s = await actor.generate(prompt: prompt, maxNewTokens: maxNewTokens, temperature: temp, delay: delay,
                                          clock: clock, mailbox: box)
             await poller.value
-            for item in box.takeAll() { renderer.apply(item.graph) }
+            for item in box.takeAll() { draw(item.graph) }
             isGenerating = false
             snap = s
         }

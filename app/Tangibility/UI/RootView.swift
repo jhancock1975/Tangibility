@@ -3,7 +3,7 @@ import TangibilityModel
 import TangibilityStudio
 
 struct RootView: View {
-    @State var model = AppModel()
+    @State var model = AppModel.shared
     @State private var sheetShown = true
     @State private var detent: PresentationDetent = {
         #if DEBUG
@@ -16,23 +16,33 @@ struct RootView: View {
 
     var body: some View {
         ZStack {
-            SceneContainer(renderer: model.renderer).ignoresSafeArea()
-            VStack(spacing: 8) {
+            if !model.inRoom {
+                SceneContainer(renderer: model.renderer).ignoresSafeArea()
+            } else if let r = model.roomRenderer {
+                SceneContainer(renderer: r).ignoresSafeArea()
+                if model.glasses.isConnected { Color(white: 0.08).ignoresSafeArea() }   // the hall is on the glasses
+            }
+            if model.inRoom { RoomOverlay(model: model) } else { VStack(spacing: 8) {
                 TopBar(model: model)
                 if let e = model.editError { ErrorBanner(text: e) }
                 SceneTipCard()
                 Spacer()
                 if model.demo.isActive { DemoCaptionBar(demo: model.demo) }
+                if model.roomAvailable {
+                    Button { model.enterRoom() } label: { Label("Walk inside", systemImage: "figure.walk").font(.headline).padding(.horizontal, 8) }
+                        .buttonStyle(.glassProminent).controlSize(.large).accessibilityIdentifier("roomButton")
+                }
                 ViewpointBar(model: model).padding(.bottom, 160)
             }
-            .padding(.horizontal, 10)
+            .padding(.horizontal, 10) }
             if model.showTemplatePicker {
                 TemplatePicker(model: model).transition(.opacity)
             }
         }
         .background(Color.black)
+        .background { GlassesRegistration().accessibilityHidden(true) }
         .animation(.easeInOut(duration: 0.3), value: model.showTemplatePicker)
-        .sheet(isPresented: Binding(get: { sheetShown && !model.showTemplatePicker }, set: { sheetShown = $0 })) {
+        .sheet(isPresented: Binding(get: { sheetShown && !model.inRoom && !model.showTemplatePicker }, set: { sheetShown = $0 })) {
             SheetView(model: model)
                 .presentationDetents([.height(150), .medium, .large], selection: $detent)
                 .presentationBackgroundInteraction(.enabled(upThrough: .medium))
@@ -43,6 +53,7 @@ struct RootView: View {
         .sheet(isPresented: $model.showManual) { ManualSheet() }
         .animation(.easeInOut(duration: 0.25), value: model.sceneTip)
         .animation(.easeInOut(duration: 0.25), value: model.demo.isActive)
+        .onChange(of: model.inRoom) { _, inRoom in if !inRoom { sheetShown = true } }
         .environment(model)
     }
 }
@@ -63,7 +74,7 @@ struct ViewpointBar: View {
     var body: some View {
         ScrollView(.horizontal, showsIndicators: false) {
             HStack(spacing: 6) {
-                ForEach(model.snap?.graph?.viewpoints ?? [], id: \.name) { v in
+                ForEach(model.viewpoints, id: \.name) { v in
                     Button(v.name) { model.fly(to: v) }
                         .buttonStyle(.glass).controlSize(.small)
                         .accessibilityIdentifier("vp-\(v.name)")
@@ -71,7 +82,6 @@ struct ViewpointBar: View {
                 }
             }
         }
-        .opacity(model.snap?.graph == nil ? 0 : 1)
     }
     static func tipID(_ name: String) -> String {
         name.hasPrefix("Block") ? "viewpoint.block" : "viewpoint." + name.lowercased()

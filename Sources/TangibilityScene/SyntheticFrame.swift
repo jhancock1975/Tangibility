@@ -59,7 +59,14 @@ public enum SyntheticFrame {
             let total = ps.reduce(0, +) * 1.2
             preds.append(ps.enumerated().map { TokenGuess(token: String(alphabet[($0.offset * 3 + Int(rng.next() * 3)) % alphabet.count]), probability: $0.element / total) })
         }
-        return Frame(phase: phase, step: 0, tokens: tokens, newTokenIndex: phase == .inference ? T - 1 : nil,
+        var f = Frame(phase: phase, step: 0, tokens: tokens, newTokenIndex: phase == .inference ? T - 1 : nil,
                      activations: acts, attention: att, predictions: preds)
+        let vocab = "\n !$&',-.3:;?ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz".map { String($0) }
+        let raw = vocab.map { _ in rng.next() * 8 - 4 }
+        let w = raw.map { v -> Float in let q = 1 + v / 16; let q2 = q * q, q4 = q2 * q2, q8 = q4 * q4; return q8 * q8 }   // near enough to e^v
+        let sum = w.reduce(0, +)
+        f.nextScores = vocab.indices.map { TokenScore(token: vocab[$0], logit: raw[$0], probability: w[$0] / sum) }
+        f.embeddingTable = mat(vocab.count, width)
+        return f
     }
 }

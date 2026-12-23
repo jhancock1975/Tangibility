@@ -48,6 +48,13 @@ A platform that has a control no id covers adds the id here first.
 case with spaces turned into `-` and anything other than letters, digits and `-` dropped
 (GitHub style). `kind.*` and `param.*` tips must have a `manual` link.
 
+### Hall tour
+
+`hallTour` is the guided tour of the life-size hall (iPhone and glasses). Each step has `say` and `stop`
+(a standpoint name exactly as `HallLayout` produces it), and optionally `look` (the id of the hall panel the
+person should be facing; the app shows which way to turn and waits a few seconds), `action` (`write` or
+`learn`) and `hold` (seconds to wait after the narration). Only refer to block 1: people change the number of blocks.
+
 ### Demos
 
 One demo per view: `architecture`, `training`, `inference`, plus `tour` (a first flight

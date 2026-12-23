@@ -41,7 +41,7 @@ On an iPhone the app opens with you standing in a hall inside the model, drawn o
 - **Attention**, in every block: one square per head, showing which earlier letters each letter looks back at.
 - **Neurons**, in every block: the MLP's activations on the left, what the block passes on to the right.
 - **Scores**: a row for every character the model knows, with its logit.
-- **Chances**: the same rows after softmax, as percentages.
+- **Chances**: the same rows after softmax, as percentages. The **Safe / Daring** slider here is the temperature: it reshapes the chances without changing the scores, and writing uses it from the next letter on.
 - **The pick**: the likeliest characters, and the one that was chosen.
 
 **Learn** trains the model on Shakespeare while you watch. **Write** makes it write: each picked letter flies back to the text wall and goes through again. **Edit** leaves for the flying view, where the editing controls are, and **Walk inside** brings you back.

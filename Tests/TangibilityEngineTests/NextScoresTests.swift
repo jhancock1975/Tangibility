@@ -31,6 +31,24 @@ import TangibilityModel
         #expect((0..<t.cols).allSatisfy { abs(t[r, $0] - a[0, $0]) < 1e-6 })
     }
 
+    @Test func theSliderShowsWhatWritingWouldUse() throws {
+        let s = try session()
+        var seen: [[TokenScore]] = []
+        var t: Float = 0.2
+        s.generate(prompt: "to be", maxNewTokens: 2, temperature: t) { f in
+            seen.append(f.nextScores ?? [])
+            t = 1.5     // moved while it is writing
+            return true
+        }
+        #expect(seen.count == 2)
+        for (n, used) in zip(seen, [Float(0.2), 1.5]) {
+            let shown = TrainingSession.rescored(n, temperature: used)
+            #expect(zip(shown, n).allSatisfy { abs($0.probability - $1.probability) < 1e-5 && $0.logit == $1.logit })
+        }
+        func top(_ t: Float) -> Float { TrainingSession.rescored(seen[0], temperature: t).map(\.probability).max()! }
+        #expect(top(0.2) > top(0.8) && top(0.8) > top(1.5))
+    }
+
     @Test func thePickAlwaysHadAChance() throws {
         let s = try session()
         s.generate(prompt: "to be", maxNewTokens: 12, temperature: 0.8, topK: 5) { f in

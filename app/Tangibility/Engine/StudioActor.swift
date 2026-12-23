@@ -16,13 +16,19 @@ nonisolated struct Snapshot: Sendable {
     var millisPerStep: Double?
 }
 
-/// Latest-wins mailbox for streaming inference from the actor to the UI.
+/// Carries letters from the actor to the UI while writing, and the temperature the other way.
 nonisolated final class InferenceMailbox: @unchecked Sendable {
     nonisolated struct Item: Sendable { var token: String?; var finalText: String?; var graph: SceneGraph }
     private let lock = NSLock()
     private var items: [Item] = []
     private var stopFlag = false
     private var finished = false
+    private var _temperature: Float
+    init(temperature: Float = 0.8) { _temperature = temperature }
+    var temperature: Float {
+        get { lock.lock(); defer { lock.unlock() }; return _temperature }
+        set { lock.lock(); _temperature = newValue; lock.unlock() }
+    }
     func put(_ i: Item) { lock.lock(); items.append(i); lock.unlock() }
     func takeAll() -> [Item] { lock.lock(); defer { lock.unlock() }; let i = items; items = []; return i }
     func stop() { lock.lock(); stopFlag = true; lock.unlock() }
@@ -66,7 +72,10 @@ actor StudioActor {
     func select(_ id: String?) -> Snapshot { studio.select(id); return snapshot() }
     func toggle(_ id: String) -> Snapshot { studio.toggleExpanded(id); return snapshot() }
     func setMode(_ m: AppMode) -> Snapshot { studio.setMode(m); return snapshot() }
-    func setInside(_ on: Bool) -> Snapshot { studio.setInside(on); return snapshot() }
+    func setInside(_ on: Bool, temperature: Float) -> Snapshot {
+        studio.setInside(on); studio.previewTemperature = on ? temperature : nil; return snapshot()
+    }
+    func preview(temperature: Float, time: Double) -> Snapshot { studio.previewTemperature = temperature; return snapshot(time: time) }
     func reset() -> Snapshot { studio.resetRun(); return snapshot() }
     func removeRun(_ id: String) -> Snapshot { studio.removeRun(id); return snapshot() }
     func setCorpus(_ text: String) -> Snapshot { studio.corpus = text; studio.resetRun(); return snapshot() }
@@ -99,13 +108,13 @@ actor StudioActor {
     // MARK: inference
 
     /// Streams tokens into `mailbox`, paced by `delay` so pulses can animate. Blocks the actor until done.
-    func generate(prompt: String, maxNewTokens: Int, temperature: Float, delay: Double,
+    func generate(prompt: String, maxNewTokens: Int, delay: Double,
                   clock: @escaping @Sendable () -> Double, mailbox: InferenceMailbox) -> Snapshot {
         studio.setMode(.inference)
         var produced = 0
         var err: String?
         do {
-            let full = try studio.generate(prompt: prompt, maxNewTokens: maxNewTokens, temperature: temperature) { f in
+            let full = try studio.generate(prompt: prompt, maxNewTokens: maxNewTokens, temperature: mailbox.temperature) { f in
                 produced += 1
                 let g = studio.scene(time: clock())
                 mailbox.put(.init(token: f.tokens.last, finalText: nil, graph: g))

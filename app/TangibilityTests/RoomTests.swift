@@ -1,5 +1,6 @@
 import XCTest
 import simd
+import TangibilityEngine
 import TangibilityModel
 import TangibilityScene
 @testable import Tangibility
@@ -166,9 +167,34 @@ final class RoomTests: XCTestCase {
         XCTAssertFalse(GlassesLink.isStereo(pixels: CGSize(width: 5120, height: 1440)))
     }
 
+    func testTheDrawnBarsFollowTheChances() throws {
+        let (r, _) = try standing()
+        let spec = TransformerTemplate().makeDefault()
+        var v = ViewState(mode: .training); v.inside = true
+        var f = SyntheticFrame.make(spec: spec)
+        func drawnLengths(_ t: Float) throws -> [Float] {
+            f.nextScores = TrainingSession.rescored(try XCTUnwrap(f.nextScores), temperature: t)
+            let g = SceneLayout.layout(spec: spec, frame: f, view: v)
+            r.apply(g)
+            let bars = g.primitives.filter { $0.id.hasPrefix("room.chance.") && $0.shape == .box }
+            XCTAssertGreaterThan(bars.count, 5)
+            func drawn(_ b: Primitive) throws -> Float {
+                try XCTUnwrap(r.content.findEntity(named: b.id), b.id).visualBounds(relativeTo: r.content).extents.z
+            }
+            let giveUp = Date().addingTimeInterval(5)      // they ease to their new length in real time
+            while Date() < giveUp, try bars.contains(where: { try abs(drawn($0) - $0.scale.z) > 0.002 }) {
+                RunLoop.current.run(until: Date().addingTimeInterval(0.05))
+            }
+            for b in bars { XCTAssertEqual(try drawn(b), b.scale.z, accuracy: 0.002, b.id) }
+            return try bars.map(drawn)
+        }
+        let daring = try drawnLengths(1.5), safe = try drawnLengths(0.1)
+        XCTAssertLessThan(safe.reduce(0, +), daring.reduce(0, +) * 0.8)
+    }
+
     func testTheTourIsInTheApp() throws {
         let t = try XCTUnwrap(Guide.bundled().hallTour)
-        XCTAssertEqual(t.steps.count, 13)
+        XCTAssertEqual(t.steps.count, 15)
         XCTAssertTrue(t.steps.contains { $0.action == "write" })
     }
 

@@ -72,6 +72,8 @@ public final class Studio {
     public var corpus: String
     public var trainConfig = TrainConfig()
     public private(set) var latestFrame: Frame?
+    /// While training, show the next-character chances as they would be when writing at this temperature.
+    public var previewTemperature: Float? { didSet { preview() } }
     public private(set) var runs: [RunRecord] = []
 
     private var template: any ModelTemplate
@@ -204,6 +206,12 @@ public final class Studio {
         sessionSpec = spec
         runs.append(s.record)
         latestFrame = s.captureFrame()
+        preview()
+    }
+
+    private func preview() {
+        guard latestFrame?.phase == .training, let s = latestFrame?.nextScores else { return }
+        latestFrame?.nextScores = TrainingSession.rescored(s, temperature: previewTemperature ?? 1, topK: previewTemperature == nil ? nil : 20)
     }
 
     public var hasSession: Bool { session != nil }
@@ -217,18 +225,19 @@ public final class Studio {
         for _ in 0..<max(1, steps) { s.trainStep() }
         let f = s.captureFrame()
         latestFrame = f
+        preview()
         syncRecord()
         if view.mode == .architecture { view.mode = .training }
-        return f
+        return latestFrame ?? f
     }
 
     /// Generates text; calls `onToken` with each inference frame (return false to stop).
     @discardableResult
-    public func generate(prompt: String, maxNewTokens: Int, temperature: Float = 0.8,
+    public func generate(prompt: String, maxNewTokens: Int, temperature: @autoclosure () -> Float = 0.8,
                          onToken: (Frame) -> Bool) throws -> String {
         if session == nil || specChangedSinceRun { try startRun() }
         view.mode = .inference
-        let text = session!.generate(prompt: prompt, maxNewTokens: maxNewTokens, temperature: temperature) { f in
+        let text = session!.generate(prompt: prompt, maxNewTokens: maxNewTokens, temperature: temperature()) { f in
             latestFrame = f
             return onToken(f)
         }

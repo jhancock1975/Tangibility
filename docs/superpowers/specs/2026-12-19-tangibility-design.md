@@ -370,6 +370,13 @@ it, so that turning shows different parts of the model you are standing in. The 
   the phone steers. `SceneRenderer(following:)` draws the hall again from the leader's pose, once, or once
   per eye when the screen is double width (3840x1080). The phone's tilt when the glasses connect counts as
   level. Standalone headsets (Vision Pro, Quest) aren't supported.
+- **Temperature is a slider at Chances and The pick.** The scene shows the real logits re-softmaxed as
+  writing would (same temperature, same top 20), and writing reads the slider again for every letter.
+- **From the storyboard in issue 1:** its explanations were taken (letters move together, blocks only add, heads
+  ask separate questions, attention shows where and not why, the text is the only record) and the slider. Not taken:
+  hand-set attention weights, since every number has to be real; and the vertical tower, since a phone
+  user walks a hall but can't climb. Still open: lines from a letter to the ones it looks back at, driven by
+  the real weights.
 - **It trains on arrival**, since the walls are empty until there is a real frame to show.
 - **The room has its own ARView**, created in `.ar` mode. Switching the city's view from `.nonAR` tracked
   the phone but never drew the camera picture.

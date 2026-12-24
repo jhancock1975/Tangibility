@@ -222,7 +222,8 @@ final class AppModel {
         Task { publish(await actor.setInside(false, temperature: Float(temperature))) }
     }
 
-    /// --room-yaw=90 turns the simulated phone right by that many degrees after the model is placed;
+    /// --room-yaw=90 turns the simulated phone right by that many degrees after the model is placed, and
+    /// --room-pitch=-20 tilts it down;
     /// --room-spot=Input picks where to stand.
     private func applySimulatedPose() {
         func val(_ k: String) -> String? {
@@ -233,8 +234,9 @@ final class AppModel {
             if ProcessInfo.processInfo.arguments.contains("--room-write") { try? await Task.sleep(for: .seconds(2)); generate() }
             if let n = val("--room-tour").flatMap(Int.init) { tour.start(at: n) }
             if let s = val("--room-spot") { roomRenderer?.stand(at: s) }
-            guard let deg = val("--room-yaw").flatMap(Float.init) else { return }
-            roomRenderer?.room?.session.simulatedPose = simd_float4x4(simd_quatf(angle: -deg * .pi / 180, axis: [0, 1, 0]))
+            let deg = val("--room-yaw").flatMap(Float.init) ?? 0, tilt = val("--room-pitch").flatMap(Float.init) ?? 0
+            guard deg != 0 || tilt != 0 else { return }
+            roomRenderer?.room?.session.simulatedPose = simd_float4x4(simd_quatf(angle: -deg * .pi / 180, axis: [0, 1, 0]) * simd_quatf(angle: tilt * .pi / 180, axis: [1, 0, 0]))
         }
     }
 

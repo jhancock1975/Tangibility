@@ -26,6 +26,10 @@ final class RoomState {
     /// What the person is looking at, and since when.
     var gaze: (id: String?, since: Double) = (nil, 0)
     var lastFocus = -10.0, reported: RoomFocus?
+    /// The letter whose looking-back is drawn, by its place in the text. Nil: the last one.
+    var letter: Int?, letterSince = 0.0
+    /// What is on the walls now.
+    var drawnLetter: (bay: String, letter: Int)?
     var lastLog = 0.0
     var settled = false
     /// Thumb controls, each -1...1: strafe right, walk forward, turn right.
@@ -160,7 +164,17 @@ extension SceneRenderer {
         guard let stop = g.stop(at: eye) else { return }
         if s.glide == nil, g.standpoints.indices.contains(stop) { s.spotName = g.standpoints[stop].name }   // what recentring returns to
         let dir = Vec3(ahead.x - eye.x, ahead.y - eye.y, ahead.z - eye.z)
-        let panel = g.panel(from: eye, direction: dir)
+        let gaze = g.gaze(from: eye, direction: dir)
+        var panel = gaze?.panel
+        let bay = g.lookBacks.first { $0.covers(eye.z) }
+        if let bay, let gaze, let l = bay.letter(at: gaze.point, on: gaze.panel.id), l != s.letter, clock - s.letterSince > 0.12 {
+            s.letter = l; s.letterSince = clock
+        }
+        if let bay {
+            let l = min(s.letter ?? .max, bay.letters.count - 1)
+            if s.drawnLetter.map({ $0 != (bay.id, l) }) ?? true { s.drawnLetter = (bay.id, l); overlay(bay.primitives(for: l)) }
+            if let id = panel?.id, let words = bay.caption(l, on: id) { panel?.body = words }
+        } else if !overlayPrims.isEmpty { s.drawnLetter = nil; overlay([]) }
         var hint: TurnHint?
         if let t = g.panels.first(where: { $0.id == tourTarget }) {
             hint = panel?.id == t.id ? .ahead : Self.hint(from: eye, looking: dir, to: g.target(t, from: eye))
@@ -169,7 +183,8 @@ extension SceneRenderer {
         if panel?.id != s.gaze.id { s.gaze = (panel?.id, clock) }
         // While writing, the caption names the letter on the wall, so it can't lag behind it.
         let writing = g.pulses.contains { $0.id.hasPrefix("room.back") }
-        let changed = panel?.id != s.reported?.panel?.id && clock - s.gaze.since > 0.25
+        let moved = panel?.id == s.reported?.panel?.id && s.letterSince > s.lastFocus && clock - s.letterSince > 0.25
+        let changed = (panel?.id != s.reported?.panel?.id && clock - s.gaze.since > 0.25) || moved
         let stale = panel?.id == s.reported?.panel?.id && clock - s.lastFocus > (writing ? 0.2 : 3)
         guard changed || stale || stop != s.reported?.stop else { return }
         let f = RoomFocus(stop: stop, panel: changed || stale || s.reported == nil ? panel : s.reported?.panel)
@@ -223,6 +238,7 @@ extension SceneRenderer {
     /// Draws what `leader` sees, from this eye.
     func follow(_ leader: SceneRenderer) {
         clock = leader.clock
+        if overlaySeen != leader.overlayVersion { overlaySeen = leader.overlayVersion; overlay(leader.overlayPrims) }
         guard let s = leader.room, s.placement != nil else { content.isEnabled = false; return }
         content.transform = leader.content.transform
         content.isEnabled = true

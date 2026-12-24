@@ -243,7 +243,7 @@ struct RoomCaption: View {
         if stop == "Scores" { return "The way out. Every character the model knows has a row on these walls, with its score for coming next. Point the dot at a wall." }
         if stop == "Chances" { return "The same rows, now as chances. Follow the lines from the likeliest ones to the end wall." }
         if stop == "The pick" { return "Out comes a character. Tap Write to see it add letters one at a time." }
-        if stop.hasSuffix("attention") { return "Here each letter looks back at earlier ones for clues. Point the dot at a square on either wall." }
+        if stop.hasSuffix("attention") { return "Here each letter looks back at earlier ones for clues. Point the dot at a square, or at one of the letters under it." }
         return "Here the model thinks about what it just gathered. Point the dot at the dots on either wall."
     }
 }

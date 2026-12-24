@@ -121,6 +121,26 @@ public struct HallPanel: Codable, Hashable, Sendable, Identifiable {
     }
 }
 
+/// One attention bay's real weights and where its squares hang, for showing what a letter looks back at.
+public struct LookBack: Codable, Hashable, Sendable {
+    public struct Head: Codable, Hashable, Sendable {
+        public var index: Int, panel: String
+        /// +1 is the left wall.
+        public var side: Float, y: Float, z: Float, size: Float
+        public var weights: Matrix
+        public init(index: Int, panel: String, side: Float, y: Float, z: Float, size: Float, weights: Matrix) {
+            self.index = index; self.panel = panel; self.side = side; self.y = y; self.z = z; self.size = size; self.weights = weights
+        }
+    }
+    public var id: String
+    public var z0: Float, z1: Float
+    public var letters: [String]
+    public var heads: [Head]
+    public init(id: String, z0: Float, z1: Float, letters: [String], heads: [Head]) {
+        self.id = id; self.z0 = z0; self.z1 = z1; self.letters = letters; self.heads = heads
+    }
+}
+
 public struct SceneGraph: Codable, Hashable, Sendable {
     public var primitives: [Primitive]
     public var pulses: [Pulse]
@@ -130,6 +150,8 @@ public struct SceneGraph: Codable, Hashable, Sendable {
     public var standpoints: [Viewpoint]
     /// What there is to look at in there, with captions.
     public var panels: [HallPanel] = []
+    /// One per attention bay that has weights to show.
+    public var lookBacks: [LookBack] = []
     public var boundsMin: Vec3
     public var boundsMax: Vec3
     /// Sun direction (toward the sun) and warm haze color, so both renderers light alike.

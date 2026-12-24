@@ -18,13 +18,25 @@ enum HallGuide {
     static let wte = "The rows the text picked up, side by side. Each column of dots is one letter from the text. Gold is positive, blue is negative, bigger is stronger."
     static let wpe = "Order matters, so every position in the text gets its own list of numbers too: 1st letter, 2nd letter and so on. These are added to the letters' numbers."
 
-    static func head(_ m: Matrix?, _ tokens: [String]) -> String {
+    static func head(_ m: Matrix?, _ tokens: [String], _ letter: Int? = nil) -> String {
         let how = "Each row is a letter. Bright squares are the earlier letters it is looking back at. The dark corner is the future, which it isn't allowed to see."
         guard let m, m.rows > 0, m.rows == tokens.count, m.cols == m.rows else { return how }
-        let r = m.rows - 1
-        let best = (0..<m.cols).max { m[r, $0] < m[r, $1] } ?? r
-        let what = best == r ? "itself" : "\(name(tokens[best])), \(r - best) back"
-        return how + " Right now the last letter, \(name(tokens[r])), looks hardest at \(what) (\(percent(m[r, best]))). That shows where it looked, not why."
+        let r = letter ?? m.rows - 1
+        let who = r == m.rows - 1 ? "the last letter" : "letter \(r + 1)"
+        return how + " Right now \(who), \(name(tokens[r])), looks hardest at \(hardest(m, tokens, r)). That shows where it looked, not why."
+    }
+    private static func hardest(_ m: Matrix, _ tokens: [String], _ r: Int) -> String {
+        let best = (0...r).max { m[r, $0] < m[r, $1] } ?? r
+        return "\(best == r ? "itself" : "\(name(tokens[best])), \(r - best) back") (\(percent(m[r, best])))"
+    }
+    static func lookBack(_ tokens: [String], _ r: Int, _ heads: [LookBack.Head]) -> String {
+        let after = tokens.count - 1 - r
+        let who = "The gold one is \(name(tokens[r])), letter \(r + 1) of \(tokens.count). "
+        let hidden = after == 0 ? " It's the last letter, so it can see them all."
+            : " The \(after == 1 ? "letter" : "\(after) letters") after it \(after == 1 ? "is" : "are") greyed out. It has to guess what comes next, so it can't peek."
+        if r == 0 { return who + "It's the first, so it has only itself to look at." + hidden }
+        let looks = heads.prefix(2).map { "Head \($0.index + 1) looks hardest at \(hardest($0.weights, tokens, r))." }.joined(separator: " ")
+        return who + "Lines run back to the letters it looks at, thicker for harder. " + looks + hidden
     }
     static let mlp = "Attention gathered clues from other letters. These neurons now work on each letter by itself. Each column is a letter, each row a small group of neurons. Bigger dots are firing harder."
     static func passedOn(_ next: String) -> String {
@@ -59,7 +71,10 @@ enum HallGuide {
 
 public extension SceneGraph {
     /// The panel a person at `eye` looking along `direction` (model space) is looking at.
-    func panel(from eye: Vec3, direction d: Vec3, within reach: Float = 5) -> HallPanel? {
+    func panel(from eye: Vec3, direction d: Vec3, within reach: Float = 5) -> HallPanel? { gaze(from: eye, direction: d, within: reach)?.panel }
+
+    /// The same, with the spot on it.
+    func gaze(from eye: Vec3, direction d: Vec3, within reach: Float = 5) -> (panel: HallPanel, point: Vec3)? {
         let n = (d.x * d.x + d.y * d.y + d.z * d.z).squareRoot()
         guard n > 1e-6 else { return nil }
         let e = [eye.x, eye.y, eye.z], v = [d.x / n, d.y / n, d.z / n]
@@ -74,7 +89,7 @@ public extension SceneGraph {
             }
             if near <= far, near < (best?.1 ?? .infinity) { best = (p, near) }
         }
-        return best?.0
+        return best.map { ($0.0, Vec3(eye.x + v[0] * $0.1, eye.y + v[1] * $0.1, eye.z + v[2] * $0.1)) }
     }
 
     /// Where to point someone at `eye` who should look at a panel: its middle, or for a long one the

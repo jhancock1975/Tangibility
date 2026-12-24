@@ -49,6 +49,7 @@ public struct Frame: Codable, Hashable, Sendable {
     public var predictions: [[TokenGuess]]
     /// Every character in the vocabulary, in a fixed order, scored as what comes after the last token read.
     /// In inference the chances are the ones the pick was drawn from (temperature and top-k applied).
+    /// In training they are at temperature 1, or what writing would use if `Studio.previewTemperature` is set.
     public var nextScores: [TokenScore]?
     /// The token embedding table itself: one row per character, in `nextScores` order (width downsampled).
     public var embeddingTable: Matrix?

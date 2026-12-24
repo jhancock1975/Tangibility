@@ -242,14 +242,15 @@ public final class TrainingSession {
     /// Each Frame's activations cover the context the token was predicted from (at most
     /// block_size tokens); `tokens` is that context plus the new token, whose index is
     /// `newTokenIndex`. Return false from `onToken` to stop. Returns prompt + generated text.
+    /// `temperature` is read again for every token, so it can change while writing.
     @discardableResult
-    public func generate(prompt: String, maxNewTokens: Int, temperature: Float = 0.8, topK: Int? = 20,
+    public func generate(prompt: String, maxNewTokens: Int, temperature: @autoclosure () -> Float = 0.8, topK: Int? = 20,
                          onToken: (Frame) -> Bool) -> String {
         var ids = tokenizer.encode(prompt)
         if ids.isEmpty { ids = [tokenizer.encode("\n").first ?? 0] }
         let table = embeddingTable()     // fixed while generating
         for _ in 0..<maxNewTokens {
-            let ctx = Array(ids.suffix(model.blockSize))
+            let ctx = Array(ids.suffix(model.blockSize)), temperature = temperature()
             let probe = runProbe(ids: ctx)
             let lg = probe.logits!
             let V = lg.cols
@@ -287,13 +288,27 @@ public final class TrainingSession {
     /// The last row of `logits` as a score and a chance per character.
     func nextScores(_ logits: Matrix, temperature: Float = 1, topK: Int? = nil) -> [TokenScore] {
         let raw = Array(logits.data[((logits.rows - 1) * logits.cols)...])
-        var p: [Float]
+        return zip(raw.indices, Self.chances(raw, temperature: temperature, topK: topK)).map {
+            TokenScore(token: tokenizer.display($0), logit: raw[$0], probability: $1)
+        }
+    }
+
+    /// The same scores with the chances `generate` would draw from at this temperature.
+    public static func rescored(_ s: [TokenScore], temperature: Float, topK: Int? = 20) -> [TokenScore] {
+        guard !s.isEmpty else { return s }
+        return zip(s, chances(s.map(\.logit), temperature: temperature, topK: topK)).map {
+            TokenScore(token: $0.token, logit: $0.logit, probability: $1)
+        }
+    }
+
+    private static func chances(_ raw: [Float], temperature: Float, topK: Int?) -> [Float] {
+        let p: [Float]
         if temperature <= 0 {
             let best = raw.indices.max { raw[$0] < raw[$1] }
             p = raw.indices.map { $0 == best ? 1 : 0 }
-        } else { var l = raw; p = Self.weights(&l, temperature: temperature, topK: topK) }
+        } else { var l = raw; p = weights(&l, temperature: temperature, topK: topK) }
         let sum = p.reduce(0, +)
-        return raw.indices.map { TokenScore(token: tokenizer.display($0), logit: raw[$0], probability: p[$0] / sum) }
+        return p.map { $0 / sum }
     }
 
     static func sample(_ logits: inout [Float], temperature: Float, topK: Int?, rng: inout RNG) -> Int {

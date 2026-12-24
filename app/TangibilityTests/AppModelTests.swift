@@ -52,7 +52,7 @@ final class AppModelTests: XCTestCase {
         spec = try t.apply(.setParam(componentID: "model", key: "block_size", value: .int(16)), to: spec)
         let actor = StudioActor(corpus: Persistence.bundledCorpus(), kernels: AccelerateKernels(), spec: spec)
         let box = InferenceMailbox()
-        _ = await actor.generate(prompt: "ROMEO:", maxNewTokens: 6, temperature: 0.8, delay: 0, clock: { 0 }, mailbox: box)
+        _ = await actor.generate(prompt: "ROMEO:", maxNewTokens: 6, delay: 0, clock: { 0 }, mailbox: box)
         let items = box.takeAll()
         XCTAssertEqual(items.compactMap(\.token).count, 6)
         XCTAssertNotNil(items.last?.finalText)

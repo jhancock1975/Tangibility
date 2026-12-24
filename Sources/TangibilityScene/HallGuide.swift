@@ -24,13 +24,13 @@ enum HallGuide {
         let r = m.rows - 1
         let best = (0..<m.cols).max { m[r, $0] < m[r, $1] } ?? r
         let what = best == r ? "itself" : "\(name(tokens[best])), \(r - best) back"
-        return how + " Right now the last letter, \(name(tokens[r])), looks hardest at \(what) (\(percent(m[r, best])))."
+        return how + " Right now the last letter, \(name(tokens[r])), looks hardest at \(what) (\(percent(m[r, best]))). That shows where it looked, not why."
     }
     static let mlp = "Attention gathered clues from other letters. These neurons now work on each letter by itself. Each column is a letter, each row a small group of neurons. Bigger dots are firing harder."
     static func passedOn(_ next: String) -> String {
         "The model's notes on each letter so far, after this block added to them. They go along the bright tube overhead to \(next)."
     }
-    static let stream = "The main line. The notes on every letter travel along this tube from the text to the final guess. Each block reads them and adds its own. The moving lights show letters on their way."
+    static let stream = "The main line. The notes on every letter travel along this tube from the text to the final guess. Every letter moves forward at the same time. Blocks read the notes and add to them. The moving lights show letters on their way."
     /// The top `n`, most likely first.
     static func top(_ s: [TokenScore], _ n: Int = 3) -> [TokenScore] { Array(s.sorted { $0.logit > $1.logit }.prefix(n)) }
     static func tenth(_ v: Float) -> String {
@@ -45,7 +45,7 @@ enum HallGuide {
     static func chances(_ s: [TokenScore]) -> String {
         guard !s.isEmpty else { return "The same rows, as chances that add up to 100%." }
         let list = top(s).map { "\(name($0.token)) \(percent($0.probability))" }.joined(separator: ", ")
-        return "The same characters in the same rows, but the scores are now chances that add up to 100%. A slightly higher score becomes a much bigger chance: \(list). Follow the lines to the end wall."
+        return "The same characters in the same rows, but the scores are now chances that add up to 100%. A slightly higher score becomes a much bigger chance: \(list). Slide toward Daring to even them out. Follow the lines to the end wall."
     }
     static func picked(_ t: String, _ s: [TokenScore]) -> String {
         let p = s.first { $0.token == t }.map { " It had a \(percent($0.probability)) chance." } ?? ""

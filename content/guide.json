@@ -619,18 +619,24 @@
       {
         "stop": "Block 1 attention",
         "look": "stream",
-        "say": "Look up. The bright tube is the main line. Everything the model knows about the text travels along it, and every block adds something."
+        "say": "Look up. The bright tube is the main line. It carries the model's notes on every letter, and all the letters move forward at the same time. Blocks never replace the notes. They only add to them."
       },
       {
         "stop": "Block 1 attention",
         "look": "h.0.attn.head.0",
-        "say": "This is attention. Each row is a letter, and the bright squares are the earlier letters it is looking back at. The dark corner is the future, which it is not allowed to see.",
+        "say": "This is attention. Each letter asks a question, and earlier letters answer if they have something useful. Bright squares are the strongest answers. The dark corner is the future, which it is not allowed to see.",
         "hold": 3
+      },
+      {
+        "stop": "Block 1 attention",
+        "look": "h.0.attn.head.1",
+        "say": "Turn to the other wall. Each square is a separate head, asking its own question at the same moment. Their answers are combined and added to the main line. The squares show where a head looked, not why.",
+        "hold": 2
       },
       {
         "stop": "Block 1 neurons",
         "look": "h.0.mlp",
-        "say": "Next, the neurons. They take what attention gathered and work on one letter at a time. Bigger dots are firing harder.",
+        "say": "Next, the neurons. Attention let the letters share notes. Now each letter works alone on what it gathered. Bigger dots are firing harder.",
         "hold": 2
       },
       {
@@ -651,10 +657,15 @@
         "hold": 3
       },
       {
+        "stop": "Chances",
+        "say": "The slider on the phone sets how daring it is. Toward Safe, the favourite takes nearly everything. Toward Daring, long shots get a chance. The scores stay the same. Try it, and watch the bars.",
+        "hold": 8
+      },
+      {
         "stop": "The pick",
         "look": "output",
         "action": "write",
-        "say": "Now it is writing. It picks one character using those chances. The character flies back to the first wall and joins the text, and the whole thing runs again for the next one.",
+        "say": "Now it is writing. It picks one character using those chances. The character flies back to the first wall, and the model reads the whole text again to choose the next one. That text is its only record of what it wrote.",
         "hold": 9
       },
       {

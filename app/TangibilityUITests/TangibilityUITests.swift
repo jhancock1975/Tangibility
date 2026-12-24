@@ -159,16 +159,42 @@ final class TangibilityUITests: XCTestCase {
         XCTAssertTrue(app.buttons["roomTour"].waitForExistence(timeout: 30))
         app.buttons["roomTour"].tap()
         let title = app.staticTexts["roomCaptionTitle"]
-        expectation(for: NSPredicate(format: "label == 'Tour · 1 of 13'"), evaluatedWith: title); waitForExpectations(timeout: 5)
+        expectation(for: NSPredicate(format: "label == 'Tour · 1 of 15'"), evaluatedWith: title); waitForExpectations(timeout: 5)
         app.buttons["tourNext"].tap()
         XCTAssertTrue(app.staticTexts["roomHint"].waitForExistence(timeout: 5))
         XCTAssertEqual(app.staticTexts["roomHint"].label, "Turn around")
         app.buttons["tourPause"].tap()
-        for _ in 0..<10 { app.buttons["tourNext"].tap() }
+        for _ in 0..<11 { app.buttons["tourNext"].tap() }
+        // The step about chance has the slider it talks about.
+        XCTAssertTrue(app.sliders["roomDaring"].waitForExistence(timeout: 10))
+        app.sliders["roomDaring"].adjust(toNormalizedSliderPosition: 0)
+        app.buttons["tourNext"].tap()
         expectation(for: NSPredicate(format: "label == 'Writing'"), evaluatedWith: app.staticTexts["roomLoss"]); waitForExpectations(timeout: 20)
         app.buttons["tourStop"].tap()
         XCTAssertTrue(app.buttons["roomNext"].waitForExistence(timeout: 5) || app.buttons["roomBack"].exists)
         expectation(for: NSPredicate(format: "label == 'Write'"), evaluatedWith: app.buttons["roomWrite"]); waitForExpectations(timeout: 10)
+    }
+
+    /// Sliding to Safe redraws the chances on the wall, with learning paused so nothing else can.
+    @MainActor func testDaringSliderReshapesTheChances() {
+        let app = launch(["--template", "--room", "--room-spot=Chances", "--room-yaw=90"])
+        let slider = app.sliders["roomDaring"], caption = app.staticTexts["roomCaption"]
+        XCTAssertTrue(slider.waitForExistence(timeout: 30))
+        expectation(for: NSPredicate(format: "label CONTAINS '%'"), evaluatedWith: caption); waitForExpectations(timeout: 20)
+        app.buttons["roomTrain"].tap()
+        expectation(for: NSPredicate(format: "label == 'Learn'"), evaluatedWith: app.buttons["roomTrain"]); waitForExpectations(timeout: 10)
+        func keep(_ app: XCUIApplication) { let a = XCTAttachment(screenshot: app.screenshot()); a.lifetime = .keepAlways; add(a) }
+        func favourite() -> Int {     // the first percentage after the colon
+            let list = caption.label.components(separatedBy: "bigger chance:").last ?? ""
+            return list.range(of: "[0-9]+%", options: .regularExpression).flatMap { Int(list[$0].dropLast()) } ?? -1
+        }
+        slider.adjust(toNormalizedSliderPosition: 1); sleep(4)      // the caption refreshes every 3 seconds
+        let daring = favourite()
+        keep(app)
+        slider.adjust(toNormalizedSliderPosition: 0); sleep(4)
+        keep(app)
+        XCTAssertGreaterThan(daring, 0)
+        XCTAssertGreaterThan(favourite(), daring + 10)
     }
 
     /// The viewpoint buttons used to vanish on every training update that carried no scene.

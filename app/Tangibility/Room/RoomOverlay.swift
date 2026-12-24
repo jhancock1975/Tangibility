@@ -18,6 +18,7 @@ struct RoomOverlay: View {
             }
             Spacer(minLength: 0)
             RoomCaption(model: model)
+            if let i = model.roomFocus?.stop, model.spots.indices.contains(i), ["Chances", "The pick"].contains(model.spots[i]) { DaringSlider(model: model) }
             if model.tour.isActive { TourControls(tour: model.tour) } else { stops }
             HStack(alignment: .bottom) {
                 MoveStick { x, y in model.roomRenderer?.room?.drive.x = x; model.roomRenderer?.room?.drive.y = y }
@@ -114,6 +115,22 @@ private struct PositionMenu: View {
             }
         } label: { Label("Reset", systemImage: "scope") }
             .accessibilityIdentifier("roomPosition")
+    }
+}
+
+/// Temperature, where its effect is on the walls.
+private struct DaringSlider: View {
+    @Bindable var model: AppModel
+    var body: some View {
+        HStack(spacing: 10) {
+            Text("Safe")
+            Slider(value: $model.temperature, in: 0.1...1.5)
+                .accessibilityLabel("Daring").accessibilityHint("How often it picks unlikely characters. Also called temperature.")
+                .accessibilityIdentifier("roomDaring")
+            Text("Daring")
+        }
+        .font(.subheadline.weight(.semibold)).padding(.horizontal, 16).padding(.vertical, 8)
+        .glassEffect(.regular, in: .capsule)
     }
 }
 

@@ -163,6 +163,20 @@ private func manualAnchors() throws -> [String: Set<String>] {
         }
     }
 
+    @Test func previewChangesOnlyTheChances() throws {
+        let studio = Studio(corpus: String(repeating: "To be, or not to be. ", count: 100))
+        try studio.train(steps: 1)
+        let plain = try #require(studio.latestFrame?.nextScores)
+        studio.previewTemperature = 0.2
+        let safe = try #require(studio.latestFrame?.nextScores)
+        #expect(safe.map(\.logit) == plain.map(\.logit))
+        #expect(safe.map(\.probability).max()! > plain.map(\.probability).max()!)
+        #expect(abs(safe.reduce(0) { $0 + $1.probability } - 1) < 1e-4)
+        studio.previewTemperature = nil
+        let back = try #require(studio.latestFrame?.nextScores)
+        #expect(zip(back, plain).allSatisfy { abs($0.probability - $1.probability) < 1e-6 })
+    }
+
     /// Walks each demo on a fresh Studio: edits must apply, cameras must exist in the layout
     /// at that point, selected ids must exist. Train and generate are only checked for shape.
     @Test func demoActionsApplyAndCamerasExist() throws {

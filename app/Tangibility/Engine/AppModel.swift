@@ -50,7 +50,7 @@ final class AppModel {
 
     // inference
     var prompt = "ROMEO:\n"
-    var temperature: Double = 0.8
+    var temperature: Double = 0.8 { didSet { if temperature != oldValue { temperatureChanged() } } }
     var isGenerating = false
     var streamed: [String] = []          // characters generated so far
     var streamedPrompt = ""
@@ -69,6 +69,7 @@ final class AppModel {
 
     @ObservationIgnored private var hall: SceneGraph?
     private var trainTask: Task<Void, Never>?
+    @ObservationIgnored private var previewTask: Task<Void, Never>?
     private var lastSavedSpec: ModelSpec?
 
     init(kernels: any Kernels = AccelerateKernels()) {
@@ -167,7 +168,7 @@ final class AppModel {
         roomStatus = .starting
         UIApplication.shared.isIdleTimerDisabled = true
         Task {
-            publish(await actor.setInside(true))
+            publish(await actor.setInside(true, temperature: Float(temperature)))
             // An untrained model has nothing to show on the walls yet, so let it start learning.
             if (status?.step ?? 0) == 0 { startTraining() }
             guard inRoom else { return }
@@ -218,7 +219,7 @@ final class AppModel {
         roomFocus = nil
         turnHint = nil
         hall = nil
-        Task { publish(await actor.setInside(false)) }
+        Task { publish(await actor.setInside(false, temperature: Float(temperature))) }
     }
 
     /// --room-yaw=90 turns the simulated phone right by that many degrees after the model is placed;
@@ -340,12 +341,12 @@ final class AppModel {
         streamedPrompt = prompt
         renderer.loopPulses = false
         roomRenderer?.loopPulses = false
-        let box = InferenceMailbox()
+        let box = InferenceMailbox(temperature: Float(temperature))
         mailbox = box
         let r = roomRenderer ?? renderer
         // In the hall each letter has to fly back to the start and through again before the next.
         let delay = roomRenderer == nil ? 0.45 : 5.8
-        let prompt = self.prompt, temp = Float(temperature)
+        let prompt = self.prompt
         let t0 = r.clock, w0 = Date()
         let clock: @Sendable () -> Double = { t0 + Date().timeIntervalSince(w0) }
         Task { [weak self] in
@@ -362,7 +363,7 @@ final class AppModel {
                     try? await Task.sleep(for: .milliseconds(60))
                 }
             }
-            let s = await actor.generate(prompt: prompt, maxNewTokens: maxNewTokens, temperature: temp, delay: delay,
+            let s = await actor.generate(prompt: prompt, maxNewTokens: maxNewTokens, delay: delay,
                                          clock: clock, mailbox: box)
             await poller.value
             for item in box.takeAll() { draw(item.graph) }
@@ -372,6 +373,21 @@ final class AppModel {
     }
 
     func stopGenerating() { mailbox?.stop() }
+
+    /// Writing uses it from the next letter on. While learning, the hall's chances are redrawn with it.
+    private func temperatureChanged() {
+        mailbox?.temperature = Float(temperature)
+        guard inRoom, !isGenerating, previewTask == nil else { return }
+        previewTask = Task {
+            var shown: Double?
+            while shown != temperature, inRoom, !isGenerating {     // only the latest value matters while dragging
+                let t = temperature
+                publish(await actor.preview(temperature: Float(t), time: (roomRenderer ?? renderer).clock))
+                shown = t
+            }
+            previewTask = nil
+        }
+    }
 
     static func undisplay(_ t: String) -> String { t == "\\n" ? "\n" : (t == "_" ? " " : t) }
 

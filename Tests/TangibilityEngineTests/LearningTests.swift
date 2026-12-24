@@ -61,4 +61,25 @@ private func shakespeare() throws -> String {
         }
         #expect(seen == 5 && text2.hasPrefix("ROMEO:") && text2.count == 11)
     }
+
+    /// Two checks of the same weights must agree, whatever was written in between, or runs can't be compared.
+    @Test func validationUsesTheSameTextEveryTime() throws {
+        let tpl = TransformerTemplate()
+        var spec = try tpl.apply(.setRepeat(kind: "block", count: 1), to: tpl.makeDefault())
+        spec = try tpl.apply(.setParam(componentID: "model", key: "n_embd", value: .int(32)), to: spec)
+        spec = try tpl.apply(.setParam(componentID: "model", key: "block_size", value: .int(16)), to: spec)
+        var cfg = TrainConfig()
+        cfg.evalInterval = 0; cfg.batchSize = 4; cfg.evalBatches = 2
+        func write(_ s: TrainingSession) -> String { s.generate(prompt: "ROMEO:", maxNewTokens: 8) { _ in true } }
+
+        let text = try shakespeare()
+        let a = try TrainingSession(spec: spec, corpus: text, config: cfg), first = a.evaluate()
+        #expect(a.evaluate() == first)
+        let written = write(a)
+        #expect(a.evaluate() == first)
+
+        // And checking doesn't change what it writes.
+        let b = try TrainingSession(spec: spec, corpus: text, config: cfg)
+        #expect(write(b) == written)
+    }
 }

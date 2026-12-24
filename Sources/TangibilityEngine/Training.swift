@@ -191,7 +191,7 @@ public final class TrainingSession {
         let n = max(config.evalBatches, 1)
         for _ in 0..<n {
             tape.reset()
-            let (x, y) = batch(from: val, B: B, T: T, rng: &sampleRNG)
+            let (x, y) = batch(from: val, B: B, T: T, rng: &r)
             let (_, l) = model.forward(tape, ids: x, B: B, T: T, targets: y, training: false, rng: &dummy)
             total += l!.scalar
         }

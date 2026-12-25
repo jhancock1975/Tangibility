@@ -38,6 +38,7 @@
 		A24F3667D2EE5841ECAEACAE /* Glasses.swift in Sources */ = {isa = PBXBuildFile; fileRef = FCCBF2244D6E1BEA7A807CFC /* Glasses.swift */; };
 		A7CFD057B808A3793C948CB5 /* SceneRenderer.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0AC34FB1072F6578071795AA /* SceneRenderer.swift */; };
 		A806AE4AB49F9AB47EA3F0C8 /* RoomTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 80BCAD6ED652EC1BB5D286EB /* RoomTests.swift */; };
+		A80BFD888BB0540F78154E4C /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = 89F888CB91414D9E63E70DFB /* Assets.xcassets */; };
 		B088EC46FD5C78514A9A7673 /* RootView.swift in Sources */ = {isa = PBXBuildFile; fileRef = AE7A35E1C662FCC0290402BA /* RootView.swift */; };
 		B82397E3BD61C1AB4173C54D /* Tips.swift in Sources */ = {isa = PBXBuildFile; fileRef = BDEB59CE26FA63E6ECF19C12 /* Tips.swift */; };
 		C090C9574FCD838F0068DA72 /* AppModelTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = DB17F1513F89F1D2C40AF774 /* AppModelTests.swift */; };
@@ -93,6 +94,7 @@
 		80BCAD6ED652EC1BB5D286EB /* RoomTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RoomTests.swift; sourceTree = "<group>"; };
 		82763C8C0C001DE9FB892F61 /* FlyCamera.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FlyCamera.swift; sourceTree = "<group>"; };
 		84868632FBC0A2C75AC8B8FB /* Textures.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Textures.swift; sourceTree = "<group>"; };
+		89F888CB91414D9E63E70DFB /* Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = Assets.xcassets; sourceTree = "<group>"; };
 		8CE84A929E5594728B5CB972 /* content */ = {isa = PBXFileReference; lastKnownFileType = folder; name = content; path = ../content; sourceTree = SOURCE_ROOT; };
 		933BB43D002679554887F73E /* Persistence.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Persistence.swift; sourceTree = "<group>"; };
 		9979CDFD497E4558BA0CCF99 /* KernelTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = KernelTests.swift; sourceTree = "<group>"; };
@@ -146,6 +148,7 @@
 		089C6CAAB4F0E2A43A3F3FC1 /* Tangibility */ = {
 			isa = PBXGroup;
 			children = (
+				89F888CB91414D9E63E70DFB /* Assets.xcassets */,
 				9A77653B60FA89242ED03D37 /* TangibilityApp.swift */,
 				3FD302AA89BB4442D1DF7695 /* Dev */,
 				AB9292DB9BFA0B46DBAFBDEF /* Engine */,
@@ -414,6 +417,7 @@
 			isa = PBXResourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
+				A80BFD888BB0540F78154E4C /* Assets.xcassets in Resources */,
 				F7289DD7DBCAE7558D916419 /* content in Resources */,
 				284449C318DFE4528AA93200 /* tinyshakespeare.txt in Resources */,
 			);

@@ -629,6 +629,12 @@
       },
       {
         "stop": "Block 1 attention",
+        "look": "h.0.attn.row.l",
+        "say": "Look lower. This is the text again. Point the dot at a letter, and lines run back to the letters it is looking at, thicker for harder. Later letters are greyed out. It has to guess what comes next, so it never gets to peek.",
+        "hold": 6
+      },
+      {
+        "stop": "Block 1 attention",
         "look": "h.0.attn.head.1",
         "say": "Turn to the other wall. Each square is a separate head, asking its own question at the same moment. Their answers are combined and added to the main line. The squares show where a head looked, not why.",
         "hold": 2

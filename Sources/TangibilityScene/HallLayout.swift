@@ -86,6 +86,9 @@ enum HallLayout {
         let tokens = frame?.tokens ?? []
         let t1 = -endBay, t0 = t1 - tableBay, back = t0 - textBay, cols = 16
         let vocab = (frame?.nextScores ?? []).map(\.token)
+        // While writing, the text already ends with the new letter, which the blocks haven't read yet.
+        let read = frame?.newTokenIndex.map { Array(tokens.prefix($0)) } ?? tokens
+        var lookBacks: [LookBack] = []
         b.box("room.input.wall", Vec3(0, height / 2, back - 0.05), Vec3(2 * W, height, 0.03), .glow, RGBA(0.005, 0.03, 0.045, 0.6), comp: "model")
         b.label("room.input.title", "Input", Vec3(0, 2.72, back + 0.12), size: 0.22, comp: "model")
         var tiles: [Vec3] = []
@@ -175,7 +178,9 @@ enum HallLayout {
             if let attn {
                 let n = max(1, attn.params["n_head"]?.intValue ?? 4), maps = frame?.attention[attn.id]
                 let perSide = (n + 1) / 2, rows = perSide > 2 ? 2 : 1, across = (perSide + rows - 1) / rows
-                let slot = (attnBay - 0.4) / Float(across), size = min(1.4, slot - 0.1)
+                // The squares hang above the line of text and its arches (LookBack).
+                let slot = (attnBay - 0.4) / Float(across), size = min(rows == 1 ? 1.15 : 0.56, slot - 0.1)
+                var heads: [LookBack.Head] = []
                 for s in [Float(1), Float(-1)] {
                     wall("\(attn.id).\(s > 0 ? "l" : "r")", s, g.a0, g.a1, comp: attn.id)
                     title("\(attn.id).\(s > 0 ? "l" : "r")", "\(bn) attention", s, (g.a0 + g.a1) / 2, comp: attn.id)
@@ -184,17 +189,29 @@ enum HallLayout {
                 for h in 0..<n {
                     let s: Float = h % 2 == 0 ? 1 : -1, k = h / 2
                     let zz = g.a0 + 0.2 + slot * (Float(k % across) + 0.5)
-                    let y: Float = rows == 1 ? 1.5 : (k / across == 0 ? 1.85 : 1.85 - size - 0.14)
+                    let y: Float = rows == 1 ? 1.95 : (k / across == 0 ? 2.24 : 2.24 - size - 0.12)
                     let c = Vec3(s * (W - 0.02), y, zz)
-                    explain("\(attn.id).head.\(h)", "\(bn), head \(h + 1): what it looks back at", HallGuide.head(maps.flatMap { h < $0.count ? $0[h] : nil }, tokens),
+                    explain("\(attn.id).head.\(h)", "\(bn), head \(h + 1): what it looks back at", HallGuide.head(maps.flatMap { h < $0.count ? $0[h] : nil }, read),
                             s, zz - slot / 2, zz + slot / 2, y - size / 2 - 0.1, y + size / 2 + 0.05)
                     if let maps, h < maps.count {
                         b.add(Primitive(id: "room.\(attn.id).head.\(h).map", shape: .heatmap, material: .glow, position: c,
                                         rotation: Vec3(0, -s * Float.pi / 2, 0), scale: Vec3(size, size, 1),
                                         color: Colormap.sequential(1), emissive: 1, componentID: attn.id, heatmap: capped(maps[h])))
+                        if maps[h].rows == read.count, maps[h].cols == read.count {
+                            heads.append(.init(index: h, panel: "\(attn.id).head.\(h)", side: s, y: y, z: zz, size: size, weights: maps[h]))
+                        }
                     }
                     b.label("room.\(attn.id).head.\(h).label", "head \(h + 1)", Vec3(s * (W - 0.1), y - size / 2 - 0.06, zz), size: 0.08, comp: attn.id)
+                    b.prims[b.prims.count - 1].color = Colormap.head(k)
                     if k / across == 0 { branch("\(attn.id).in.\(h)", s, from: g.a0, to: Vec3(s * W, y + size / 2, zz), comp: attn.id) }
+                }
+                if !heads.isEmpty {
+                    let look = LookBack(id: attn.id, z0: g.a0, z1: g.a1, letters: read, heads: heads)
+                    lookBacks.append(look)
+                    for s in [Float(1), Float(-1)] where heads.contains(where: { $0.side == s }) {
+                        let panel = look.rowPanel(s)
+                        explain(panel, "Who is it looking back at?", look.caption(read.count - 1, on: panel) ?? "", s, g.a0, g.a1, 0.2, 1.25)
+                    }
                 }
             }
             if let mlp {
@@ -216,7 +233,7 @@ enum HallLayout {
         let z1 = z + laneBay, z2 = z1 + laneBay, end = z2 + pickBay
         let scores = frame?.nextScores ?? []
         let picked = frame?.newTokenIndex.map { tokens[$0] }
-        let read = frame?.newTokenIndex.map { $0 > 0 ? tokens[$0 - 1] : tokens[$0] } ?? tokens.last
+        let last = frame?.newTokenIndex == 0 ? tokens.first : read.last
         arch(root.find("ln_f"), z)
         stream("stream.out", z, z + 0.5, comp: "ln_f")
         for (k, s) in [("l", Float(1)), ("r", Float(-1))] {
@@ -226,7 +243,7 @@ enum HallLayout {
             title("lm_head.scores.\(k)", "Scores (logits)", s, (z + z1) / 2, comp: "lm_head")
             title("lm_head.chances.\(k)", "Chances (softmax)", s, (z1 + z2) / 2, comp: "lm_head")
             branch("lm_head.in.\(k)", s, from: z + 0.4, to: Vec3(s * W, 2.5, z + 1.7), comp: "lm_head")
-            explain("scores.\(k)", "A score for every character", HallGuide.scores(scores, after: read), s, z, z1)
+            explain("scores.\(k)", "A score for every character", HallGuide.scores(scores, after: last), s, z, z1)
             explain("chances.\(k)", "Scores become chances", HallGuide.chances(scores), s, z1, z2)
         }
         // One lane per character, same height in both bays. First half of the vocabulary on the left.
@@ -273,7 +290,7 @@ enum HallLayout {
         stands.append(Viewpoint(name: "Chances", position: Vec3(0, 0, z1 + 1.2), target: Vec3(0, 1.5, end)))
         stands.append(Viewpoint(name: "The pick", position: Vec3(0, 0, z2 + 0.4), target: Vec3(0, 1.5, end)))
         panels.append(HallPanel(id: "output", title: picked == nil ? "Its guess for the next character" : "The character it picked",
-                                body: picked.map { HallGuide.picked($0, scores) } ?? HallGuide.guess(scores, after: read),
+                                body: picked.map { HallGuide.picked($0, scores) } ?? HallGuide.guess(scores, after: last),
                                 min: Vec3(-W, 0, end - 0.15), max: Vec3(W, height, end + 0.1)))
         panels.append(HallPanel(id: "stream", title: "The main line", body: HallGuide.stream,
                                 min: Vec3(-0.3, sy - 0.3, back), max: Vec3(0.3, sy + 0.3, z + 0.5)))
@@ -286,6 +303,7 @@ enum HallLayout {
         var g = SceneGraph(primitives: b.prims, pulses: pulses(frame, time: view.time, tiles: tiles, vocab: vocab, bays: bays, lanes: z, end: end), viewpoints: [],
                           boundsMin: Vec3(-W, 0, back), boundsMax: Vec3(W, height, end), standpoints: stands)
         g.panels = panels
+        g.lookBacks = lookBacks
         return g
     }
 

@@ -375,8 +375,12 @@ it, so that turning shows different parts of the model you are standing in. The 
 - **From the storyboard in issue 1:** its explanations were taken (letters move together, blocks only add, heads
   ask separate questions, attention shows where and not why, the text is the only record) and the slider. Not taken:
   hand-set attention weights, since every number has to be real; and the vertical tower, since a phone
-  user walks a hall but can't climb. Still open: lines from a letter to the ones it looks back at, driven by
-  the real weights.
+  user walks a hall but can't climb.
+- **What a letter looks back at.** Each attention bay has the text along both walls under the squares. The letter
+  the dot points at (or its row in a square) gets lines to the 5 earlier letters each head weighs most, radius in
+  proportion to the real weight. Later letters are greyed out. `SceneGraph.lookBacks` carries the weights and
+  `LookBack.primitives(for:)` draws one letter; the renderer keeps these apart from the graph, only for the bay the
+  person is in, so pointing never lays the hall out again.
 - **It trains on arrival**, since the walls are empty until there is a real frame to show.
 - **The room has its own ARView**, created in `.ar` mode. Switching the city's view from `.nonAR` tracked
   the phone but never drew the camera picture.

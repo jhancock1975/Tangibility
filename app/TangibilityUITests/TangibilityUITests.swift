@@ -144,13 +144,17 @@ final class TangibilityUITests: XCTestCase {
         XCTAssertTrue(next.label.contains("Look-up table"))
         let stick = app.descendants(matching: .any)["roomStick"].firstMatch
         let c = stick.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.5))
-        c.press(forDuration: 0.1, thenDragTo: c.withOffset(CGVector(dx: 0, dy: -60)), withVelocity: .fast, thenHoldForDuration: 3)
+        // Movement per frame is capped, so a busy Mac drawing a few frames a second needs more than one push.
+        for _ in 0..<4 where next.label.contains("Look-up table") {
+            c.press(forDuration: 0.1, thenDragTo: c.withOffset(CGVector(dx: 0, dy: -60)), withVelocity: .fast, thenHoldForDuration: 3)
+        }
         expectation(for: NSPredicate(format: "NOT label CONTAINS 'Look-up table'"), evaluatedWith: next); waitForExpectations(timeout: 5)
         app.buttons["roomPosition"].tap()
         app.buttons["Back to the start"].tap()
         expectation(for: NSPredicate(format: "label CONTAINS 'Look-up table'"), evaluatedWith: next); waitForExpectations(timeout: 5)
-        app.buttons["roomTurnRight"].press(forDuration: 2.3)      // about 180 degrees: the text wall
         let title = app.staticTexts["roomCaptionTitle"]
+        app.buttons["roomTurnRight"].press(forDuration: 2.3)      // about 180 degrees: the text wall
+        for _ in 0..<12 where !title.label.contains("The text it is reading") { app.buttons["roomTurnRight"].press(forDuration: 0.4) }
         expectation(for: NSPredicate(format: "label == 'The text it is reading'"), evaluatedWith: title); waitForExpectations(timeout: 5)
     }
 
@@ -159,12 +163,12 @@ final class TangibilityUITests: XCTestCase {
         XCTAssertTrue(app.buttons["roomTour"].waitForExistence(timeout: 30))
         app.buttons["roomTour"].tap()
         let title = app.staticTexts["roomCaptionTitle"]
-        expectation(for: NSPredicate(format: "label == 'Tour · 1 of 15'"), evaluatedWith: title); waitForExpectations(timeout: 5)
+        expectation(for: NSPredicate(format: "label == 'Tour · 1 of 16'"), evaluatedWith: title); waitForExpectations(timeout: 5)
         app.buttons["tourNext"].tap()
         XCTAssertTrue(app.staticTexts["roomHint"].waitForExistence(timeout: 5))
         XCTAssertEqual(app.staticTexts["roomHint"].label, "Turn around")
         app.buttons["tourPause"].tap()
-        for _ in 0..<11 { app.buttons["tourNext"].tap() }
+        for _ in 0..<12 { app.buttons["tourNext"].tap() }
         // The step about chance has the slider it talks about.
         XCTAssertTrue(app.sliders["roomDaring"].waitForExistence(timeout: 10))
         app.sliders["roomDaring"].adjust(toNormalizedSliderPosition: 0)

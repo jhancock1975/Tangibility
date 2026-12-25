@@ -15,6 +15,11 @@ public enum Colormap {
     /// Low end of the attention ramp (value 0). `sequential(1)` is the high end.
     public static let sequentialLow = RGBA(0.01, 0.06, 0.08)
 
+    /// One colour per head on a wall. No gold: that marks the letter doing the looking.
+    static let heads = [RGBA(0.10, 0.85, 0.80), RGBA(1.0, 0.28, 0.22), RGBA(0.45, 0.35, 1.0), RGBA(0.30, 0.85, 0.20),
+                        RGBA(1.0, 0.35, 0.75), RGBA(0.15, 0.45, 1.0), RGBA(0.95, 0.95, 0.95), RGBA(0.65, 0.35, 0.15)]
+    static func head(_ i: Int) -> RGBA { heads[i % heads.count] }
+
     static func mix(_ a: RGBA, _ b: RGBA, _ t: Float) -> RGBA {
         let t = max(0, min(1, t))
         return RGBA(a.r + (b.r - a.r) * t, a.g + (b.g - a.g) * t, a.b + (b.b - a.b) * t, a.a + (b.a - a.a) * t)

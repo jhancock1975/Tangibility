@@ -103,13 +103,74 @@ private func close(_ a: Vec3, _ b: Vec3) -> Bool { abs(a.x - b.x) < 1e-3 && abs(
 
     @Test func captionsQuoteTheRealNumbers() {
         // Last of three letters looks hardest at the first.
-        let m = Matrix(rows: 3, cols: 3, data: [1, 0, 0, 0.5, 0.5, 0, 0.7, 0.1, 0.2])
+        let m = Matrix(rows: 3, cols: 3, data: [1, 0, 0, 0.4, 0.6, 0, 0.7, 0.1, 0.2])
         let s = HallGuide.head(m, ["a", " ", "c"])
         #expect(s.contains("“c”, looks hardest at “a”, 2 back (70%)"))
         let sc = [TokenScore(token: "x", logit: -1.25, probability: 0.1), TokenScore(token: " ", logit: 2, probability: 0.314)]
+        #expect(HallGuide.head(m, ["a", " ", "c"], 1).contains("letter 2, a space, looks hardest at itself (60%)"))
+        let row = HallGuide.lookBack(["a", " ", "c"], 1, [.init(index: 2, panel: "", side: 1, y: 0, z: 0, size: 1, weights: m)])
+        #expect(row.contains("a space, letter 2 of 3") && row.contains("Head 3 looks hardest") && row.contains("The letter after it is greyed out"))
         #expect(HallGuide.guess(sc, after: "e").contains("a space (31%)"))
         #expect(HallGuide.scores(sc, after: "e").contains("a space 2.0, “x” −1.3"))
         #expect(HallGuide.picked("x", sc).contains("10% chance"))
+    }
+
+    @Test func aLetterLooksOnlyBackAndOnlyAtRealWeights() throws {
+        let g = hall(), look = try #require(g.lookBacks.first), T = look.letters.count
+        #expect(g.lookBacks.count == 4 && look.heads.count == 4)
+        for letter in [0, 1, 12, T - 1] {
+            let prims = look.primitives(for: letter)
+            #expect(Set(prims.map(\.id)).count == prims.count)
+            let lines = prims.filter { $0.shape == .tube }
+            #expect(lines.isEmpty == (letter == 0))
+            for h in look.heads {
+                for (r, s) in look.strongest(h, from: letter).enumerated() {
+                    #expect(s.letter < letter && s.weight == h.weights[letter, s.letter])
+                    let line = try #require(lines.first { $0.id.hasSuffix("line.\(h.index).\(r)") }), path = try #require(line.path)
+                    #expect(abs(line.scale.x - max(0.0015, s.weight * LookBack.radius)) < 1e-6)
+                    #expect(abs(path.first!.z - look.z(of: letter, side: h.side)) < 1e-4 && abs(path.last!.z - look.z(of: s.letter, side: h.side)) < 1e-4)
+                    #expect(path.allSatisfy { $0.y < h.y - h.size / 2 })      // clear of the squares
+                }
+            }
+            for i in 0..<T {     // grey means later, nothing else
+                let c = try #require(prims.first { $0.id == "look.l.letter.\(i)" }).color
+                if i != letter { #expect((c.g < 0.2) == (i > letter)) }
+            }
+        }
+    }
+
+    @Test func pointingPicksTheLetterThere() throws {
+        let g = hall(), look = try #require(g.lookBacks.first), T = look.letters.count
+        for side in [Float(1), Float(-1)] {
+            for i in [0, 7, T - 1] {
+                let eye = Vec3(0, 1.5, look.z(of: i, side: side))
+                let hit = try #require(g.gaze(from: eye, direction: Vec3(side * 2, LookBack.y - 1.5, 0)))
+                #expect(hit.panel.id == look.rowPanel(side))
+                #expect(look.letter(at: hit.point, on: hit.panel.id) == i)
+            }
+            #expect((look.z(of: 0, side: side) < look.z(of: 1, side: side)) == (side > 0))   // left to right on both walls
+        }
+        let h = look.heads[1]        // its top row is the first letter, its bottom row the last
+        #expect(look.letter(at: Vec3(-2, h.y + h.size / 2 - 0.005, h.z), on: h.panel) == 0)
+        #expect(look.letter(at: Vec3(-2, h.y - h.size / 2 + 0.005, h.z), on: h.panel) == T - 1)
+    }
+
+    @Test func whileWritingItShowsTheTextThatWasRead() throws {
+        let spec = TransformerTemplate().makeDefault()
+        var f = SyntheticFrame.make(spec: spec, phase: .inference)
+        f.tokens.append("Q"); f.newTokenIndex = f.tokens.count - 1       // the engine's shape: one more letter than rows
+        var v = ViewState(mode: .inference); v.inside = true
+        let g = SceneLayout.layout(spec: spec, frame: f, view: v)
+        #expect(g.lookBacks.first?.letters == Array(f.tokens.dropLast()))
+        #expect(g.panels.first { $0.id == "h.0.attn.head.0" }?.body.contains("looks hardest at") == true)
+    }
+
+    @Test(arguments: [1, 6, 8, 16]) func squaresStayAboveTheLineOfText(_ heads: Int) throws {
+        var spec = TransformerTemplate().makeDefault()
+        _ = spec.root.update("h.0.attn") { $0.params["n_head"] = .int(heads) }
+        let g = hall(spec), maps = g.primitives.filter { $0.id.hasPrefix("room.h.0.attn.head.") && $0.shape == .heatmap }
+        #expect(maps.count == heads)
+        #expect(maps.allSatisfy { $0.position.y - $0.scale.y / 2 > 1.25 && $0.position.y + $0.scale.y / 2 < 2.65 })
     }
 
     @Test func aCharacterKeepsItsLaneFromScoreToChance() throws {

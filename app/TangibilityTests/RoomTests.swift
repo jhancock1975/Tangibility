@@ -194,7 +194,7 @@ final class RoomTests: XCTestCase {
 
     func testTheTourIsInTheApp() throws {
         let t = try XCTUnwrap(Guide.bundled().hallTour)
-        XCTAssertEqual(t.steps.count, 15)
+        XCTAssertEqual(t.steps.count, 16)
         XCTAssertTrue(t.steps.contains { $0.action == "write" })
     }
 
@@ -212,6 +212,36 @@ final class RoomTests: XCTestCase {
         r.apply(SceneLayout.layout(spec: TransformerTemplate().makeDefault(), frame: nil, view: v))
         r.apply(graph())
         XCTAssertEqual(try XCTUnwrap(r.records["room.tok.0"]).entity.scale.x, 0.2, accuracy: 1e-3)
+    }
+
+    func testPointingAtALetterDrawsWhatItLooksBackAt() throws {
+        let (r, s) = try standing()
+        var body = ""
+        r.onRoomFocus = { body = $0.panel?.body ?? "" }
+        let look = try XCTUnwrap(graph().lookBacks.first)
+        func point(at i: Int) {
+            s.placement?.stand(at: Vec3(0, 0, look.z(of: i, side: 1)), foot: s.foot)
+            let down = atan2(s.eye.y - s.foot.y - LookBack.y, 2)
+            s.session.simulatedPose = simd_float4x4(simd_quatf(angle: .pi / 2, axis: [0, 1, 0]) * simd_quatf(angle: -down, axis: [1, 0, 0]))
+            for _ in 0..<40 { r.tick(0.02) }
+        }
+        func lines() -> [Primitive] { r.records.values.map(\.prim).filter { $0.id.hasPrefix("look.") && $0.shape == .tube } }
+        XCTAssertTrue(r.overlayPrims.isEmpty)       // nothing until you get there
+        for i in [20, 5] {
+            point(at: i)
+            XCTAssertTrue(body.contains("letter \(i + 1) of \(look.letters.count)"), body)
+            XCTAssertFalse(lines().isEmpty)
+            XCTAssertTrue(lines().allSatisfy { abs($0.path!.first!.z - look.z(of: i, side: $0.id.hasPrefix("look.l") ? 1 : -1)) < 1e-3 })
+        }
+        let before = r.overlayVersion      // a new frame has new weights
+        r.apply(graph()); r.tick(0.02)
+        XCTAssertGreaterThan(r.overlayVersion, before)
+        XCTAssertFalse(lines().isEmpty)
+        let eye = SceneRenderer(following: r, eyeOffset: 0)
+        r.tick(0.02); eye.tick(0.02)
+        XCTAssertEqual(eye.records.count, r.records.count)
+        s.placement?.stand(at: Vec3(0, 0, -5), foot: s.foot); r.tick(0.02)
+        XCTAssertFalse(r.records.keys.contains { $0.hasPrefix("look.") })
     }
 
     func testLookingAtAHeadExplainsIt() throws {

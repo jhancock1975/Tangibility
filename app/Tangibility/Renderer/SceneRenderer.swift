@@ -42,6 +42,7 @@ final class SceneRenderer {
     let follows: Bool
     weak var leader: SceneRenderer?
     let eyeOffset: Float
+    var overlaySeen = 0
     #if DEBUG
     var followerFPS: [Double] = []      // for --room-log
     #endif
@@ -56,6 +57,8 @@ final class SceneRenderer {
         var spawn: Double = -1   // clock at which a grow-in started
     }
     private(set) var records: [String: Record] = [:]
+    private var overlay = Set<String>()
+    private(set) var overlayPrims: [Primitive] = [], overlayVersion = 0
     private var flowIDs: [String] = []
     private var dying: [(Entity, Double)] = []
     private var colorTweens: [String: (from: Primitive, start: Double)] = [:]
@@ -175,7 +178,7 @@ final class SceneRenderer {
                 records[p.id] = r
             }
         }
-        for (id, r) in records where !seen.contains(id) {
+        for (id, r) in records where !seen.contains(id) && !overlay.contains(id) {
             r.entity.move(to: Transform(scale: SIMD3(repeating: 0.001), rotation: r.entity.orientation, translation: r.entity.position),
                           relativeTo: r.entity.parent, duration: 0.25)
             dying.append((r.entity, clock + 0.3))
@@ -185,6 +188,21 @@ final class SceneRenderer {
         flowIDs = g.primitives.filter { $0.shape == .tube && $0.material == .lightLiquid }.map(\.id)
         applyLOD()
         syncPulses(g.pulses)
+        room?.drawnLetter = nil      // new weights: draw the lines again
+    }
+
+    /// Parts that depend on where the person points, on top of the graph's. They change in place, without
+    /// growing or shrinking.
+    func overlay(_ prims: [Primitive]) {
+        overlayPrims = prims
+        overlayVersion += 1
+        let ids = Set(prims.map(\.id))
+        for id in overlay.subtracting(ids) { records.removeValue(forKey: id)?.entity.removeFromParent() }
+        for p in prims {
+            if var r = records[p.id] { update(&r, to: p, animate: false); records[p.id] = r }
+            else { let r = create(p); content.addChild(r.entity); records[p.id] = r }
+        }
+        overlay = ids
     }
 
     private func transform(for p: Primitive) -> Transform {
@@ -309,7 +327,8 @@ final class SceneRenderer {
         case .heatmap:
             if var m = e.model?.materials.first as? UnlitMaterial { m.color.tint = p.color.uiColor; e.model?.materials = [m] }
         case .label:
-            if let c = e.children.first as? ModelEntity { c.model?.materials = [UnlitMaterial(color: p.color.scaled(1.1).uiColor)] }
+            if e.children.count == 2, let c = e.children[1] as? ModelEntity {   // 0 is its shadow
+                c.model?.materials = [UnlitMaterial(color: p.color.scaled(1.1).uiColor)] }
         }
     }
 

@@ -38,7 +38,7 @@ On an iPhone the app opens with you standing in a hall inside the model, drawn o
 - **Input**: turn around to see the text, one character per tile. Letters leave the wall one after another.
 - **Look-up table**: the embedding table, one row per character. Each letter finds its row, lights it up and takes a copy.
 - **Text as numbers**: the copied rows side by side, one column per letter. The other wall says where each letter sits.
-- **Attention**, in every block: one square per head, showing which earlier letters each letter looks back at.
+- **Attention**, in every block: one square per head, showing which earlier letters each letter looks back at. Under the squares is the text itself. Point the dot at a letter and lines run back to the letters it looks at, one colour per head, thicker for harder. The letters after it are greyed out, because it is never allowed to see them. Pointing at a row of a square picks that letter too.
 - **Neurons**, in every block: the MLP's activations on the left, what the block passes on to the right.
 - **Scores**: a row for every character the model knows, with its logit.
 - **Chances**: the same rows after softmax, as percentages. The **Safe / Daring** slider here is the temperature: it reshapes the chances without changing the scores, and writing uses it from the next letter on.
